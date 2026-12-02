@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More about me | Ishika Thakur</title>
+<meta name="description" content="How I approach backend problems, and a little about what I love outside the code.">
+<link rel="icon" href="ex_base.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#fcfcfb; --ink:#111110; --mute:#6b6b6a; --line:#dedede; --tint:#f3f3f2; --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace; color-scheme:light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+::selection { background:var(--ink); color:var(--paper); }
+a { color:inherit; text-decoration-color:var(--line); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:text-decoration-color .2s; }
+a:hover { text-decoration-color:var(--ink); }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:6px; }
+h1,h2,h3,p,ul,pre { margin:0; }
+.mono { font-family:var(--mono); }
+.prog { position:fixed; top:0; left:0; height:2px; width:0; background:var(--ink); z-index:60; }
+.col { width:min(760px, 100% - 40px); margin-inline:auto; position:relative; }
+
+/* bar */
+.bar { position:sticky; top:0; z-index:50; background:rgba(252,252,251,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.bar .col { display:flex; align-items:center; gap:14px; height:56px; }
+.logo { font-weight:700; font-size:20px; letter-spacing:-.04em; text-decoration:none; }
+.back { font:400 13px var(--mono); color:var(--mute); text-decoration:none; margin-right:auto; }
+.back:hover { color:var(--ink); }
+.stepchip { font:500 12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mute); white-space:nowrap; }
+
+/* hero */
+.hero { padding:56px 0 40px; }
+.lbl { font:500 13px var(--mono); color:var(--mute); letter-spacing:.02em; }
+.hero h1 { margin-top:14px; font-size:clamp(34px,7vw,54px); font-weight:650; letter-spacing:-.045em; line-height:1.04; }
+.hero .lead { margin-top:18px; font-size:19px; line-height:1.5; max-width:30em; }
+.hero .lead span { color:var(--mute); }
+.tags { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+.tags span { font:400 12.5px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; color:var(--mute); }
+.btns { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:500; padding:8px 16px; border-radius:10px; border:1px solid var(--ink); text-decoration:none; transition:background .2s,color .2s; }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid { background:var(--ink); color:var(--paper); } .btn.solid:hover { background:var(--paper); color:var(--ink); }
+.two { margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.two div { border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.two b { display:block; font:500 12px var(--mono); color:var(--mute); margin-bottom:4px; }
+.two p { font-size:15px; line-height:1.45; }
+
+/* steps */
+.st { position:relative; padding:78px 0 0; }
+.st::before { content:""; position:absolute; top:0; left:50%; width:100vw; transform:translateX(-50%); border-top:1px dashed var(--line); }
+.st .n { font:500 13px var(--mono); color:var(--mute); }
+.st h2 { margin-top:6px; font-size:clamp(26px,4.6vw,34px); font-weight:620; letter-spacing:-.035em; line-height:1.12; }
+.say { margin-top:22px; display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start; }
+.face { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--ink); overflow:hidden; position:relative; background:var(--paper); }
+.face img { position:absolute; width:190%; max-width:none; left:-45%; top:-30%; }
+.bubble { border:1.5px solid var(--ink); border-radius:6px 20px 20px 20px; padding:12px 18px; font-size:17px; line-height:1.55; position:relative; }
+.bubble p + p { margin-top:10px; }
+.bubble b { font-weight:600; }
+.fig { margin-top:26px; border:1px solid var(--line); border-radius:16px; padding:14px; background:var(--paper); }
+.fig svg { display:block; width:100%; height:auto; }
+.fig figcaption, .cap { margin-top:10px; font:400 12px var(--mono); color:var(--mute); }
+.tech { margin-top:20px; border-top:1px solid var(--line); }
+.tech summary { list-style:none; cursor:pointer; padding:14px 0; font:500 13px var(--mono); display:flex; justify-content:space-between; align-items:center; }
+.tech summary::-webkit-details-marker { display:none; }
+.tech summary::after { content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; transition:transform .3s, background .2s, color .2s; }
+.tech[open] summary::after { transform:rotate(45deg); background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.tech .in { padding:2px 0 8px; display:grid; gap:12px; }
+.tech ul { padding-left:0; list-style:none; display:grid; gap:8px; }
+.tech li { padding-left:20px; position:relative; font-size:15.5px; line-height:1.55; }
+.tech li::before { content:"–"; position:absolute; left:2px; color:var(--mute); }
+.tech code, .bubble code { font:400 13px var(--mono); background:var(--tint); border-radius:5px; padding:1px 6px; }
+pre { font:400 12.5px/1.6 var(--mono); background:var(--tint); border-radius:12px; padding:14px 16px; overflow-x:auto; }
+
+/* svg diagram styling */
+.d text { font:500 12px var(--mono); fill:var(--ink); }
+.d .sm { font-size:10.5px; fill:var(--mute); font-weight:400; }
+.d .w { fill:var(--paper); }
+.d .b { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; }
+.d .t { fill:var(--tint); stroke:var(--ink); stroke-width:1.2; }
+.d .k { fill:var(--ink); stroke:var(--ink); stroke-width:1.5; }
+.d .l { stroke:var(--ink); stroke-width:1.5; fill:none; }
+.d .g { stroke:var(--mute); stroke-width:1; fill:none; stroke-dasharray:4 4; }
+.d .dim { fill:var(--tint); stroke:none; }
+.d .flow { stroke-dasharray:5 5; animation:flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-20; } }
+.d .kt { fill:var(--paper); }
+
+/* controls */
+.ctl { margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font:400 13px var(--mono); }
+.ctl input[type=range] { flex:1 1 200px; accent-color:var(--ink); }
+.ctl button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); transition:background .2s,color .2s; }
+.ctl button:hover { background:var(--ink); color:var(--paper); }
+.read { font:500 13px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+.read.ok { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.cmp { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cmp div { border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:15px; line-height:1.5; }
+.cmp b { display:block; font:500 12px var(--mono); margin-bottom:4px; }
+
+.end { padding:90px 0 80px; }
+.end p { color:var(--mute); max-width:32em; margin-top:10px; }
+.rv { transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.rv.pre { opacity:0; transform:translateY(14px); }
+@media (max-width:600px) { .fig { overflow-x:auto; -webkit-overflow-scrolling:touch; } .fig svg.wide { min-width:600px; } .two, .cmp { grid-template-columns:1fr; } .say { grid-template-columns:38px minmax(0,1fr); gap:10px; } .face { width:38px; height:38px; } .bubble { font-size:16px; padding:10px 14px; } .st { padding-top:60px; } }
+@media (prefers-reduced-motion: reduce) { .d .flow { animation:none; } .rv { transition:none; } .d .mv { display:none; } html { scroll-behavior:auto; } }
+
+.slot { margin-top:22px; border:1.5px dashed var(--line); border-radius:16px; aspect-ratio:16/9; display:grid; place-items:center; text-align:center; padding:16px; color:var(--mute); font:400 13px/1.5 var(--mono); background:repeating-linear-gradient(135deg,transparent 0 12px,var(--tint) 12px 13px); }
+.slot b { display:block; color:var(--ink); font-weight:500; margin-bottom:2px; }
+.slot img, .slot video { width:100%; height:100%; object-fit:cover; border-radius:14px; }
+.chips { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.chips button { border:1px solid var(--line); border-radius:999px; padding:5px 14px; font:500 12.5px var(--mono); transition:background .2s,color .2s,border-color .2s; background:var(--paper); }
+.chips button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.chips button[disabled] { opacity:.6; cursor:default; }
+.funnel { margin-top:16px; }
+.funnel .trk { height:14px; border-radius:999px; background:var(--tint); overflow:hidden; border:1px solid var(--line); }
+.funnel .trk i { display:block; height:100%; width:100%; background:var(--ink); border-radius:999px; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+.funnel .row { display:flex; justify-content:space-between; gap:12px; margin-top:8px; font:400 12.5px var(--mono); color:var(--mute); flex-wrap:wrap; }
+.funnel .row b { color:var(--ink); font-weight:500; }
+.seg { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.seg button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); background:var(--paper); transition:background .2s,color .2s; }
+.seg button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.callout { margin-top:22px; border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:14.5px; color:var(--mute); }
+.callout b { color:var(--ink); font-weight:500; }
+.next { margin-top:18px; display:grid; gap:10px; padding:0; list-style:none; }
+.next li { border:1px solid var(--line); border-radius:12px; padding:10px 16px; font-size:15.5px; line-height:1.5; }
+.next li b { font-weight:600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shelf { padding-top: 26px; max-width: 380px; }
+.shelf .sh-say { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 12px; align-items: start; }
+.shelf .sh-face { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--ink); overflow: hidden; position: relative; background: var(--paper); }
+.shelf .sh-face img { position: absolute; width: 190%; max-width: none; left: -45%; top: -30%; }
+.shelf .sh-b { border: 1.5px solid var(--ink); border-radius: 6px 18px 18px 18px; padding: 10px 16px; font: 400 20px/1.25 "Patrick Hand", "Comic Sans MS", cursive; }
+.shelf .books { margin-top: 26px; display: flex; align-items: flex-end; gap: 6px; padding: 0 4px; border-bottom: 2px solid var(--ink); height: 210px; }
+.shelf .bk { border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; width: 34px; display: grid; place-items: center; font: 400 15px "Patrick Hand", cursive; writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 0; }
+.shelf .bk { font-size: 14px; white-space: nowrap; }
+.shelf .bk.k { background: var(--ink); color: var(--paper); height: 90px; width: 44px; }
+.shelf .bk.a { height: 190px; } .shelf .bk.b { height: 200px; width: 38px; } .shelf .bk.c { height: 160px; } .shelf .bk.d { height: 175px; width: 32px; }
+.shelf .bk.t { background: var(--tint); }
+.shelf .bk.g { border-style: dashed; border-color: var(--mute); color: var(--mute); height: 110px; }
+.shelf .sh-cap { margin-top: 10px; font: 400 12.5px var(--mono); color: var(--mute); }
+.bm { position: relative; border: 1.5px solid var(--ink); border-radius: 16px 16px 5px 5px; background: var(--paper); padding: 50px 14px 14px; display: grid; gap: 10px; transform: rotate(1.8deg); transform-origin: 50% 0; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.bm:hover, .bm:focus-within { transform: rotate(0); }
+.bm::before { content: ""; position: absolute; top: 16px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); }
+.bm::after { content: ""; position: absolute; top: 22px; left: 50%; width: 1.5px; height: 0; }
+.bm h3 { margin: 0; font: 400 25px/1 "Patrick Hand", "Comic Sans MS", cursive; }
+.bm-s { margin: -4px 0 0; font: 400 17px/1.2 "Patrick Hand", "Comic Sans MS", cursive; color: var(--mute); }
+.bm textarea, .bm input { width: 100%; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--ink); font: 400 18px/26px "Patrick Hand", "Comic Sans MS", cursive; padding: 0; }
+.bm textarea { resize: none; background: repeating-linear-gradient(to bottom, transparent 0 25px, var(--line) 25px 26px); min-height: 130px; }
+.bm input { border-bottom: 1px dashed var(--mute); font-size: 16px; line-height: 24px; }
+.bm textarea::placeholder, .bm input::placeholder { color: var(--mute); opacity: .8; }
+.bm textarea:focus-visible, .bm input:focus-visible { outline: none; box-shadow: 0 2px 0 var(--ink); }
+.bm .btn { justify-content: center; cursor: pointer; font-family: var(--sans); }
+.bm-n { font: 400 11px/1.3 var(--mono); color: var(--mute); text-align: center; }
+.bm.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: rotate(1.8deg) translateX(-5px); } 40%, 80% { transform: rotate(1.8deg) translateX(5px); } }
+.bm .btn { background:var(--ink); color:var(--paper); }
+.aps { margin-top:26px; display:grid; gap:12px; padding:0; list-style:none; }
+.ap { border:1px solid var(--line); border-radius:16px; padding:16px 20px; display:grid; grid-template-columns:34px minmax(0,1fr); gap:6px 14px; transition:border-color .2s; }
+.ap:hover { border-color:var(--ink); }
+.ap .no { font:500 13px var(--mono); color:var(--mute); padding-top:3px; }
+.ap h3 { font-size:19px; font-weight:620; letter-spacing:-.02em; }
+.ap p { grid-column:2; font-size:15.5px; line-height:1.55; color:var(--ink); }
+.ap .ev { grid-column:2; font:400 12.5px var(--mono); color:var(--mute); display:flex; flex-wrap:wrap; gap:6px 14px; }
+.ap .ev a { color:var(--mute); } .ap .ev a:hover { color:var(--ink); }
+.now { margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.now div { border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+.now b { display:block; font:500 12px var(--mono); color:var(--mute); margin-bottom:3px; }
+.now p { font-size:15px; line-height:1.4; }
+.love { margin-top:24px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.love div { border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.love b { display:block; font:500 14.5px var(--sans); margin-bottom:4px; }
+.love p { font-size:14.5px; line-height:1.5; color:var(--mute); }
+.off { margin-top:34px; display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:56px; align-items:start; }
+.toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); background:var(--ink); color:var(--paper); font:500 13px var(--mono); padding:8px 16px; border-radius:999px; opacity:0; transition:.3s; z-index:80; pointer-events:none; }
+.toast.on { opacity:1; transform:translate(-50%,0); }
+@media (max-width:700px) { .now, .love { grid-template-columns:1fr; } .off { grid-template-columns:minmax(0,1fr); gap:40px; } .shelf { padding-top:0; } .ap { grid-template-columns:28px minmax(0,1fr); gap:6px 10px; } }
+</style>
+</head>
+
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar"><div class="col">
+  <a class="logo" href="index.html" aria-label="Home">i.</a>
+  <a class="back" href="index.html#about">&larr; back to portfolio</a>
+  <span class="stepchip" id="chip">intro</span>
+</div></header>
+
+<main class="col">
+  <section class="hero">
+    <p class="lbl">More about me</p>
+    <h1>How I work, and what I love</h1>
+    <div class="btns"><a class="btn solid" href="#s2">How I solve problems &darr;</a><a class="btn" href="#s4">Outside the code</a></div>
+  </section>
+
+  <section class="st" id="s1" data-name="1 of 4 · a little about me">
+    <p class="n">01</p><h2>A little about me</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>Hi, I'm Ishika. This page is the part of me that doesn't fit in a project card: how I think, how I like to work, and what I do when I close the laptop.</p>
+    </div></div>
+    <div class="now rv" style="grid-template-columns:1fr">
+      <div><b>open to</b><p>internships, full-time roles and other opportunities in backend engineering</p></div>
+    </div>
+  </section>
+
+  <section class="st" id="s2" data-name="2 of 4 · how I solve problems">
+    <p class="n">02</p><h2>How I solve problems</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble">
+      <p>I don't have a secret formula. But when I look back across my projects, the same <b>six habits</b> keep showing up. Each one links to the place I used it.</p>
+    </div></div>
+    <ul class="aps"><li class="ap rv"><span class="no">01</span><h3>Write it down before I build it</h3><p>Before any big project I write everything out in plain words: what it should do, how the parts fit, and what could go wrong. I only start coding once I properly understand it. It saves me from building the wrong thing.</p><div class="ev">seen in: <a href="project-voter-platform.html#s2">the big picture &rarr;</a><a href="project-people-counter.html#s1">the problem &rarr;</a></div></li><li class="ap rv"><span class="no">02</span><h3>Shrink the problem first</h3><p>Before making anything faster, I make the question smaller. The voter search always starts from one ward, never the whole list. The people counter only looks at the doorway, not the whole camera frame.</p><div class="ev">seen in: <a href="project-voter-platform.html#s5">voter search &rarr;</a><a href="project-people-counter.html#s3">region of interest &rarr;</a></div></li><li class="ap rv"><span class="no">03</span><h3>Do the expensive thing once</h3><p>One shared detection model serves every camera. A person is counted once, however many times they cross the line. Login sessions sit in Redis so no page needs a database read just to know who you are.</p><div class="ev">seen in: <a href="project-people-counter.html#s2">shared model &rarr;</a><a href="project-people-counter.html#s7">counting once &rarr;</a></div></li><li class="ap rv"><span class="no">04</span><h3>Never trust the browser</h3><p>Hiding a button is not security, because anyone can fake a request. So access is checked on the server, level by level, and every layer assumes the one before it might fail.</p><div class="ev">seen in: <a href="project-voter-platform.html#s4">who sees what &rarr;</a><a href="project-voter-platform.html#s8">layers of defence &rarr;</a></div></li><li class="ap rv"><span class="no">05</span><h3>Group the small things</h3><p>Many tiny writes are slow, so I collect them and write in batches. Many rows on a screen are slow, so I send them in pages. Fewer, bigger trips usually win.</p><div class="ev">seen in: <a href="project-people-counter.html#s8">batched saves &rarr;</a><a href="project-voter-platform.html#s5">paging &rarr;</a></div></li><li class="ap rv"><span class="no">06</span><h3>Write down what I'd improve next</h3><p>Shipping isn't the finish line. Every deep dive ends with what I'd do differently, because noticing the weak spots is how the next version gets better.</p><div class="ev">seen in: <a href="project-voter-platform.html#s9">voter platform &rarr;</a><a href="project-people-counter.html#s10">people counter &rarr;</a></div></li></ul>
+  </section>
+
+  <section class="st" id="s3" data-name="3 of 4 · how I like to work">
+    <p class="n">03</p><h2>How I like to work</h2>
+    <div class="say"><span class="face"><img src="ex_surprised.png" alt=""></span><div class="bubble">
+      <p>I do my best work on real problems with real users, and with teammates who explain their thinking. I ask questions early, write things down, and I'm happy to <b>take initiative</b> and own a piece from start to finish.</p>
+    </div></div>
+  </section>
+
+  <section class="st" id="s4" data-name="4 of 4 · outside the code">
+    <p class="n">04</p><h2>Outside the code</h2>
+    <div class="say"><span class="face"><img src="ex_blush.png" alt=""></span><div class="bubble">
+      <p>Okay, enough servers. Away from the keyboard I love <b>reading</b>, <b>journaling</b>, <b>dancing</b> and <b>doodling</b> when I'm bored.</p>
+    </div></div>
+    <div class="tags rv" style="margin-top:20px"><span>reading</span><span>journaling</span><span>dancing</span><span>doodling</span><span>cultural activities</span><span>taking initiative &amp; leading</span></div>
+    <div class="off">
+      <form class="bm" id="bm" autocomplete="off">
+        <h3>leave a bookmark</h3>
+        <p class="bm-s">a note, a book to read, or just hi.</p>
+        <label class="sr" for="bmText">Your note</label>
+        <textarea id="bmText" rows="5" maxlength="600" placeholder="dear ishika,"></textarea>
+        <label class="sr" for="bmName">Your name, optional</label>
+        <input id="bmName" type="text" maxlength="60" placeholder="your name (optional)">
+        <button class="btn solid" type="submit">Tuck it in &rarr;</button>
+        <span class="bm-n">opens your email app with the note filled in</span>
+      </form>
+      <aside class="shelf" aria-label="Currently reading">
+        <div class="sh-say"><span class="sh-face"><img src="ex_smile.png" alt=""></span><div class="sh-b">Book tips are my favourite kind of note. Here's my desk shelf right now.</div></div>
+        <div class="books" role="img" aria-label="A shelf with 1984 by George Orwell, The Palace of Illusions, A Thousand Splendid Suns, The Silent Patient, Tuesdays with Morrie, and an empty dashed spot for your recommendation">
+          <span class="bk k">1984</span><span class="bk t a">The Palace of Illusions</span><span class="bk t b">A Thousand Splendid Suns</span><span class="bk t c">The Silent Patient</span><span class="bk t d">Tuesdays with Morrie</span><span class="bk g">yours?</span>
+        </div>
+        <p class="sh-cap">reading now: 1984, George Orwell. the rest are favourites.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="end">
+    <p class="lbl">That's a bit more of me</p>
+    <div class="btns"><a class="btn solid" href="index.html#hello">Say hi</a><a class="btn" href="index.html#work">&larr; All projects</a></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var prog = $("#prog"), chip = $("#chip"), steps = $$(".st[data-name]");
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + "%";
+    var cur = null; steps.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight * 0.4) cur = s; });
+    chip.textContent = cur ? cur.getAttribute("data-name") : "intro";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var rv = $$(".rv"); rv.forEach(function (e) { if (!reduce && e.getBoundingClientRect().top > innerHeight * 0.95) e.classList.add("pre"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+    rv.forEach(function (e) { io.observe(e); });
+  } else { rv.forEach(function (e) { e.classList.remove("pre"); }); }
+  var tt = $("#toast"), tm = 0;
+  function toast(m) { tt.textContent = m; tt.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { tt.classList.remove("on"); }, 2200); }
+  var bm = $("#bm"), bt = $("#bmText"), bn = $("#bmName");
+  bm.addEventListener("submit", function (e) {
+    e.preventDefault(); var t = bt.value.trim();
+    if (!t) { bm.classList.remove("shake"); void bm.offsetWidth; bm.classList.add("shake"); toast("Write a little something first"); bt.focus(); return; }
+    var who = bn.value.trim(), body = t + (who ? "\n\n- " + who : "");
+    var a = document.createElement("a");
+    a.href = "mailto:ishikat1403@gmail.com?subject=" + encodeURIComponent("A bookmark for Ishika") + "&body=" + encodeURIComponent(body);
+    document.body.appendChild(a); a.click(); a.remove(); toast("Opening your email app");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialPost, explained | Ishika Thakur</title>
+<meta name="description" content="A step-by-step walkthrough of SocialPost: a multi-tenant platform for approving and scheduling Facebook and Instagram posts, with safe publishing and AI assistants that can draft but never publish.">
+<link rel="icon" href="ex_base.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#fcfcfb; --ink:#111110; --mute:#6b6b6a; --line:#dedede; --tint:#f3f3f2; --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace; color-scheme:light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+::selection { background:var(--ink); color:var(--paper); }
+a { color:inherit; text-decoration-color:var(--line); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:text-decoration-color .2s; }
+a:hover { text-decoration-color:var(--ink); }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:6px; }
+h1,h2,h3,p,ul,pre { margin:0; }
+.mono { font-family:var(--mono); }
+.prog { position:fixed; top:0; left:0; height:2px; width:0; background:var(--ink); z-index:60; }
+.col { width:min(760px, 100% - 40px); margin-inline:auto; position:relative; }
+
+/* bar */
+.bar { position:sticky; top:0; z-index:50; background:rgba(252,252,251,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.bar .col { display:flex; align-items:center; gap:14px; height:56px; }
+.logo { font-weight:700; font-size:20px; letter-spacing:-.04em; text-decoration:none; }
+.back { font:400 13px var(--mono); color:var(--mute); text-decoration:none; margin-right:auto; }
+.back:hover { color:var(--ink); }
+.stepchip { font:500 12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mute); white-space:nowrap; }
+
+/* hero */
+.hero { padding:56px 0 40px; }
+.lbl { font:500 13px var(--mono); color:var(--mute); letter-spacing:.02em; }
+.hero h1 { margin-top:14px; font-size:clamp(34px,7vw,54px); font-weight:650; letter-spacing:-.045em; line-height:1.04; }
+.hero .lead { margin-top:18px; font-size:19px; line-height:1.5; max-width:30em; }
+.hero .lead span { color:var(--mute); }
+.tags { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+.tags span { font:400 12.5px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; color:var(--mute); }
+.btns { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:500; padding:8px 16px; border-radius:10px; border:1px solid var(--ink); text-decoration:none; transition:background .2s,color .2s; }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid { background:var(--ink); color:var(--paper); } .btn.solid:hover { background:var(--paper); color:var(--ink); }
+.two { margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.two div { border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.two b { display:block; font:500 12px var(--mono); color:var(--mute); margin-bottom:4px; }
+.two p { font-size:15px; line-height:1.45; }
+
+/* steps */
+.st { position:relative; padding:78px 0 0; }
+.st::before { content:""; position:absolute; top:0; left:50%; width:100vw; transform:translateX(-50%); border-top:1px dashed var(--line); }
+.st .n { font:500 13px var(--mono); color:var(--mute); }
+.st h2 { margin-top:6px; font-size:clamp(26px,4.6vw,34px); font-weight:620; letter-spacing:-.035em; line-height:1.12; }
+.say { margin-top:22px; display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start; }
+.face { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--ink); overflow:hidden; position:relative; background:var(--paper); }
+.face img { position:absolute; width:190%; max-width:none; left:-45%; top:-30%; }
+.bubble { border:1.5px solid var(--ink); border-radius:6px 20px 20px 20px; padding:12px 18px; font-size:17px; line-height:1.55; position:relative; }
+.bubble p + p { margin-top:10px; }
+.bubble b { font-weight:600; }
+.fig { margin-top:26px; border:1px solid var(--line); border-radius:16px; padding:14px; background:var(--paper); }
+.fig svg { display:block; width:100%; height:auto; }
+.fig figcaption, .cap { margin-top:10px; font:400 12px var(--mono); color:var(--mute); }
+.tech { margin-top:20px; border-top:1px solid var(--line); }
+.tech summary { list-style:none; cursor:pointer; padding:14px 0; font:500 13px var(--mono); display:flex; justify-content:space-between; align-items:center; }
+.tech summary::-webkit-details-marker { display:none; }
+.tech summary::after { content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; transition:transform .3s, background .2s, color .2s; }
+.tech[open] summary::after { transform:rotate(45deg); background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.tech .in { padding:2px 0 8px; display:grid; gap:12px; }
+.tech ul { padding-left:0; list-style:none; display:grid; gap:8px; }
+.tech li { padding-left:20px; position:relative; font-size:15.5px; line-height:1.55; }
+.tech li::before { content:"–"; position:absolute; left:2px; color:var(--mute); }
+.tech code, .bubble code { font:400 13px var(--mono); background:var(--tint); border-radius:5px; padding:1px 6px; }
+pre { font:400 12.5px/1.6 var(--mono); background:var(--tint); border-radius:12px; padding:14px 16px; overflow-x:auto; }
+
+/* svg diagram styling */
+.d text { font:500 12px var(--mono); fill:var(--ink); }
+.d .sm { font-size:10.5px; fill:var(--mute); font-weight:400; }
+.d .w { fill:var(--paper); }
+.d .b { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; }
+.d .t { fill:var(--tint); stroke:var(--ink); stroke-width:1.2; }
+.d .k { fill:var(--ink); stroke:var(--ink); stroke-width:1.5; }
+.d .l { stroke:var(--ink); stroke-width:1.5; fill:none; }
+.d .g { stroke:var(--mute); stroke-width:1; fill:none; stroke-dasharray:4 4; }
+.d .dim { fill:var(--tint); stroke:none; }
+.d .flow { stroke-dasharray:5 5; animation:flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-20; } }
+.d .kt { fill:var(--paper); }
+
+/* controls */
+.ctl { margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font:400 13px var(--mono); }
+.ctl input[type=range] { flex:1 1 200px; accent-color:var(--ink); }
+.ctl button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); transition:background .2s,color .2s; }
+.ctl button:hover { background:var(--ink); color:var(--paper); }
+.read { font:500 13px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+.read.ok { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.cmp { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cmp div { border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:15px; line-height:1.5; }
+.cmp b { display:block; font:500 12px var(--mono); margin-bottom:4px; }
+
+.end { padding:90px 0 80px; }
+.end p { color:var(--mute); max-width:32em; margin-top:10px; }
+.rv { transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.rv.pre { opacity:0; transform:translateY(14px); }
+@media (max-width:600px) { .fig { overflow-x:auto; -webkit-overflow-scrolling:touch; } .fig svg.wide { min-width:600px; } .two, .cmp { grid-template-columns:1fr; } .say { grid-template-columns:38px minmax(0,1fr); gap:10px; } .face { width:38px; height:38px; } .bubble { font-size:16px; padding:10px 14px; } .st { padding-top:60px; } }
+@media (prefers-reduced-motion: reduce) { .d .flow { animation:none; } .rv { transition:none; } .d .mv { display:none; } html { scroll-behavior:auto; } }
+
+.slot { margin-top:22px; border:1.5px dashed var(--line); border-radius:16px; aspect-ratio:16/9; display:grid; place-items:center; text-align:center; padding:16px; color:var(--mute); font:400 13px/1.5 var(--mono); background:repeating-linear-gradient(135deg,transparent 0 12px,var(--tint) 12px 13px); }
+.shot { margin:22px 0 0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--paper); }
+.shot img { display:block; width:100%; height:auto; }
+.shot figcaption { padding:10px 14px; font:400 12px var(--mono); color:var(--mute); border-top:1px solid var(--line); }
+.slot b { display:block; color:var(--ink); font-weight:500; margin-bottom:2px; }
+.slot img, .slot video { width:100%; height:100%; object-fit:cover; border-radius:14px; }
+.chips { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.chips button { border:1px solid var(--line); border-radius:999px; padding:5px 14px; font:500 12.5px var(--mono); transition:background .2s,color .2s,border-color .2s; background:var(--paper); }
+.chips button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.chips button[disabled] { opacity:.6; cursor:default; }
+.funnel { margin-top:16px; }
+.funnel .trk { height:14px; border-radius:999px; background:var(--tint); overflow:hidden; border:1px solid var(--line); }
+.funnel .trk i { display:block; height:100%; width:100%; background:var(--ink); border-radius:999px; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+.funnel .row { display:flex; justify-content:space-between; gap:12px; margin-top:8px; font:400 12.5px var(--mono); color:var(--mute); flex-wrap:wrap; }
+.funnel .row b { color:var(--ink); font-weight:500; }
+.seg { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.seg button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); background:var(--paper); transition:background .2s,color .2s; }
+.seg button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.callout { margin-top:22px; border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:14.5px; color:var(--mute); }
+.callout b { color:var(--ink); font-weight:500; }
+.next { margin-top:18px; display:grid; gap:10px; padding:0; list-style:none; }
+.next li { border:1px solid var(--line); border-radius:12px; padding:10px 16px; font-size:15.5px; line-height:1.5; }
+.next li b { font-weight:600; }
+
+.pills { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.pills span { font:400 12.5px var(--mono); border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mute); transition:all .25s; }
+.pills span.on { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.pills span.no { text-decoration:line-through; color:var(--mute); border-style:dashed; }
+.pillh { margin-top:16px; font:500 12px var(--mono); color:var(--mute); }
+.roleout { margin-top:14px; border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:15.5px; line-height:1.5; min-height:4.2em; }
+.tg { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.tg button { border:1px solid var(--line); border-radius:999px; padding:5px 14px; font:500 12.5px var(--mono); background:var(--paper); transition:all .2s; }
+.tg button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.d .off { opacity:.35; }
+.shot { margin:22px 0 0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--paper); }
+.shot img { display:block; width:100%; height:auto; }
+.shots { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.shots .shot { margin-top:14px; }
+.shots .shot.wide { grid-column:1/-1; }
+@media (max-width:720px){ .shots { grid-template-columns:1fr; } }
+.shot figcaption { padding:10px 14px; font:400 12px var(--mono); color:var(--mute); border-top:1px solid var(--line); }
+</style>
+</head>
+
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar"><div class="col">
+  <a class="logo" href="index.html" aria-label="Home">i.</a>
+  <a class="back" href="index.html#work">&larr; all projects</a>
+  <span class="stepchip" id="chip">intro</span>
+</div></header>
+
+<main class="col">
+  <section class="hero">
+    <p class="lbl">Project deep dive</p>
+    <h1>SocialPost</h1>
+    <p class="lead">One place where an agency writes, approves and schedules Facebook and Instagram posts for many client brands, and where every post goes out once, on time. <span>I'll walk through how it works, one step at a time, in plain words first. Open "Show the technical detail" for the engineering.</span></p>
+    <div class="tags"><span>Java 17</span><span>Spring Boot</span><span>React</span><span>PostgreSQL</span><span>Redis</span><span>Docker</span><span>MCP</span></div>
+    <div class="btns"><a class="btn solid" href="#s1">Start the walkthrough &darr;</a><a class="btn" href="https://socialpost.tech" rel="noopener" target="_blank">Visit socialpost.tech &nearr;</a></div>
+    <div class="callout"><b>A note on this page.</b> This is a live product I built for work, so the code is private. This page shows how it works, with no client names, no real data and no usage numbers.</div>
+    <figure class="shot rv"><img src="sp_landing.jpg" alt="The SocialPost landing page: From idea to approved. From approved to everywhere." loading="lazy"><figcaption>the SocialPost landing page</figcaption></figure>
+  </section>
+
+  <section class="st" id="s1" data-name="1 of 12 · the problem">
+    <p class="n">01</p><h2>The problem: many brands, many sign-offs</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble"><p>An agency manages social media for lots of brands. Each brand wants to <b>approve its own posts</b> before they go live, and every post has to go out at the right minute, on the right account, <b>exactly once</b>.</p><p>Doing that over chat and spreadsheets is how posts get missed, posted twice, or sent without anyone's approval. SocialPost is the one place that handles all of it.</p></div></div>
+    <figure class="shot rv"><img src="sp_create.jpg" alt="The Create New Post screen: choose where to post, add media, write a caption, with a live preview on the right" loading="lazy"><figcaption>where a post starts: pick the accounts, add media, write the caption, and check the live preview</figcaption></figure>
+  </section>
+
+  <section class="st" id="s2" data-name="2 of 12 · the big picture">
+    <p class="n">02</p><h2>The big picture</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble"><p>A person uses a <b>React</b> web app. Behind it, a <b>Spring Boot</b> backend holds the rules. <b>PostgreSQL</b> keeps everything permanent, and <b>Redis</b> keeps short-lived things like login tokens. Photos and videos live in cloud storage, and the backend talks to Meta to publish.</p><p>There's no separate queue service. The list of posts waiting to go out is just a table in the database, and workers inside the backend pick from it.</p></div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 330" role="img" aria-label="Architecture: browser, Nginx, React app and Spring Boot backend on one server; backend uses PostgreSQL, Redis and outside services"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="g" x="128" y="8" width="544" height="314" rx="14"/><text class="sm" x="142" y="26">one server · Docker Compose</text>
+      <rect class="b" x="12" y="150" width="92" height="50" rx="10"/><text x="58" y="180" text-anchor="middle">Browser</text>
+      <rect class="b" x="146" y="150" width="88" height="50" rx="10"/><text x="190" y="180" text-anchor="middle">Nginx</text>
+      <rect class="b" x="282" y="44" width="124" height="50" rx="10"/><text x="344" y="66" text-anchor="middle">React app</text><text class="sm" x="344" y="82" text-anchor="middle">what people see</text>
+      <rect class="t" x="282" y="130" width="142" height="110" rx="10"/><text x="353" y="165" text-anchor="middle">Spring Boot</text><text x="353" y="182" text-anchor="middle">backend</text><text class="sm" x="353" y="204" text-anchor="middle">rules, schedulers,</text><text class="sm" x="353" y="219" text-anchor="middle">workers, AI tools</text>
+      <rect class="k" x="480" y="40" width="130" height="50" rx="10"/><text class="kt" x="545" y="62" text-anchor="middle">PostgreSQL</text><text class="kt" x="545" y="78" text-anchor="middle" style="font-size:10.5px;font-weight:400">posts, jobs</text>
+      <rect class="b" x="480" y="118" width="130" height="50" rx="10"/><text x="545" y="140" text-anchor="middle">Redis</text><text class="sm" x="545" y="156" text-anchor="middle">tokens, limits</text>
+      <rect class="b" x="470" y="208" width="190" height="96" rx="12" style="stroke-dasharray:4 4"/><text class="sm" x="565" y="232" text-anchor="middle">outside services</text><text class="sm" x="565" y="252" text-anchor="middle">Meta (Facebook, Instagram)</text><text class="sm" x="565" y="270" text-anchor="middle">Cloudflare R2 (media)</text><text class="sm" x="565" y="288" text-anchor="middle">OpenAI · email</text>
+      <path class="l" d="M104 175 H144" marker-end="url(#ar)"/><path class="l" d="M234 165 L280 78" marker-end="url(#ar)"/><path class="l" d="M234 185 L280 185" marker-end="url(#ar)"/>
+      <path class="l" d="M424 150 L478 70" marker-end="url(#ar)"/><path class="l" d="M424 175 L478 148" marker-end="url(#ar)"/><path class="l" d="M424 215 L468 240" marker-end="url(#ar)"/>
+    </svg><figcaption>One server runs it all. Nginx sends page requests to the React app and API requests to the backend.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Frontend: React and Vite, served by Nginx in its own container. Backend: Java 17 and Spring Boot, with dozens of controllers and a versioned PostgreSQL schema managed by Flyway migrations.</li><li>Redis holds refresh tokens, connect-flow state, rate-limit counters and short-lived AI-assistant authorisation state.</li><li>The publish queue is a database table processed by a worker pool inside the backend, not an external message broker. That keeps the system simple to run and to back up.</li><li>A scheduled-task layer inside the backend handles publishing, email sending, daily token checks, daily analytics syncs and clean-ups.</li><li>Media is stored in Cloudflare R2. A reverse proxy on the host fronts everything. Errors are reported to Sentry.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s3" data-name="3 of 12 · many brands, one database">
+    <p class="n">03</p><h2>Many brands, one database</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble"><p>Each client brand is a separate <b>workspace</b>, but they share one database. So every request has to say <b>which brand</b> it is about, and the server checks that you are allowed to act for that brand.</p><p>Try some requests. Imagine this person looks after Brand A and Brand B.</p></div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 190" role="img" aria-label="A request names a brand, passes an access filter, then runs a query limited to that brand"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="t" x="8" y="60" width="150" height="70" rx="10"/><text x="83" y="90" text-anchor="middle">request</text><text class="sm" id="tq" x="83" y="108" text-anchor="middle">Brand A</text>
+      <rect id="t1" class="b" x="250" y="60" width="170" height="70" rx="10"/><text x="335" y="90" text-anchor="middle">access filter</text><text class="sm" x="335" y="108" text-anchor="middle">may you act for it?</text>
+      <rect id="t2" class="b" x="512" y="60" width="160" height="70" rx="10"/><text x="592" y="90" text-anchor="middle">brand-only query</text><text class="sm" x="592" y="108" text-anchor="middle">reads that brand</text>
+      <path class="l" d="M158 95 H248" marker-end="url(#ar)"/><path class="l" d="M420 95 H510" marker-end="url(#ar)"/>
+    </svg><div class="ctl"><button id="tnGo" type="button">Try next request</button><span class="read" id="tnRead">press the button</span><span class="cap" id="tnNote" style="margin:0"></span></div></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Every brand-scoped API call must name the brand in a request header. A request filter checks it against assignment tables that say which users and admins may act for which brands. A mismatch returns "forbidden".</li><li>After the filter, services read and write by the brand ID. The media library, AI-assistant connections and messaging groups are all limited to a brand.</li><li>Tests run against a real PostgreSQL database to check brand visibility and media ownership.</li><li>Trade-off: a shared database is simple and cheap, but it relies on every query filtering by brand correctly. A database-level safety net would be a good addition (see the end).</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s4" data-name="4 of 12 · who can do what">
+    <p class="n">04</p><h2>Who can do what</h2>
+    <div class="say"><span class="face"><img src="ex_surprised.png" alt=""></span><div class="bubble"><p>There are <b>five roles</b>. Tap each one to see what it can do.</p></div></div>
+    <figure class="fig rv">
+      <div class="tg" id="roles"><button type="button" aria-pressed="true" data-r="0">Creator</button><button type="button" aria-pressed="false" data-r="1">Auditor</button><button type="button" aria-pressed="false" data-r="2">Admin</button><button type="button" aria-pressed="false" data-r="3">Client</button><button type="button" aria-pressed="false" data-r="4">Superadmin</button></div>
+      <div class="roleout" id="roleOut"></div>
+    </figure>
+    <figure class="shot rv"><img src="sp_client.jpg" alt="The client portal dashboard with approvals, scheduled and published counts and connected accounts" loading="lazy"><figcaption>the client portal, with demo data: clients only see their own workspace</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Login is email and password with strong hashing, a short-lived access token and a longer refresh token kept in Redis and replaced on every use. Changing a password signs older sessions out.</li><li>New people join by an invitation link, and password reset works by an emailed link. Login and reset attempts are rate limited per email and per address.</li><li>Permissions are checked in three places: role rules on each endpoint, the brand-access filter, and service-level checks (for example, who may moderate comments).</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s5" data-name="5 of 12 · approvals">
+    <p class="n">05</p><h2>Getting every post approved</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble"><p>Each client brand has its own <b>approval flow</b>, set by the superadmin: first a few <b>auditors</b>, then optionally an <b>admin</b>, then optionally the <b>client</b>. Switch steps on and off to see the path a post takes.</p><p>When a post is submitted, the rules are <b>copied onto it</b>. Changing a brand's flow later never changes posts already in review.</p></div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 700 140" role="img" aria-label="Approval path: submit, auditors, admin, client, approved and scheduled"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="t" id="n0" x="6" y="34" width="106" height="64" rx="10"/><text x="59" y="62" text-anchor="middle">Submit</text><text class="sm" x="59" y="80" text-anchor="middle">creator</text>
+      <rect class="b" id="n1" x="148" y="34" width="106" height="64" rx="10"/><text x="201" y="62" text-anchor="middle">Auditors</text><text class="sm" x="201" y="80" text-anchor="middle">N of M agree</text>
+      <rect class="b" id="n2" x="290" y="34" width="106" height="64" rx="10"/><text x="343" y="62" text-anchor="middle">Admin</text><text class="sm" x="343" y="80" text-anchor="middle">one approval</text>
+      <rect class="b" id="n3" x="432" y="34" width="106" height="64" rx="10"/><text x="485" y="62" text-anchor="middle">Client</text><text class="sm" x="485" y="80" text-anchor="middle">their own post</text>
+      <rect class="k" x="574" y="34" width="120" height="64" rx="10"/><text class="kt" x="634" y="62" text-anchor="middle">Approved</text><text class="kt" x="634" y="80" text-anchor="middle" style="font-size:10.5px;font-weight:400">scheduled</text>
+      <path class="l" d="M112 66 H146" marker-end="url(#ar)"/><path class="l" d="M254 66 H288" marker-end="url(#ar)"/><path class="l" d="M396 66 H430" marker-end="url(#ar)"/><path class="l" d="M538 66 H572" marker-end="url(#ar)"/>
+    </svg>
+      <div class="tg" id="steps"><button type="button" aria-pressed="true" data-s="1">Auditors</button><button type="button" aria-pressed="true" data-s="2">Admin</button><button type="button" aria-pressed="true" data-s="3">Client</button></div>
+      <p class="cap" id="stepNote">every step on: a post is reviewed three times before it is scheduled</p>
+    </figure>
+    <figure class="shot rv"><img src="sp_wa4.jpg" alt="WhatsApp messages: the post was submitted, then approved by an auditor, then went live" loading="lazy"><figcaption>the same flow over WhatsApp: submitted, approved by a reviewer, then live. Test data; links hidden</figcaption></figure><details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>A brand flow is: N of M distinct auditor approvals (N can be zero), then an optional admin approval, then an optional client approval. A submitted post starts at the first step that is switched on, and any reviewer at their step can reject it.</li><li>Moving an approved post restarts review, unless the brand needs no approval or the person moving it is a trusted creator.</li><li>An admin can mark a creator as trusted for one brand, and a brand flow can have no steps at all. So not every post is reviewed, but a person always decides to publish.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s6" data-name="6 of 12 · publishing on time">
+    <p class="n">06</p><h2>Publishing at the right minute</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble"><p>Once a post is approved, SocialPost creates one <b>job</b> for each place it must go, each with its due time. Every ten seconds the backend looks for due jobs and hands them to a small pool of workers.</p></div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 140" role="img" aria-label="Publishing: jobs table, scheduler every ten seconds, worker pool, Meta"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="b" x="8" y="30" width="140" height="70" rx="10"/><text x="78" y="58" text-anchor="middle">jobs table</text><text class="sm" x="78" y="76" text-anchor="middle">one per destination</text>
+      <rect class="b" x="184" y="30" width="140" height="70" rx="10"/><text x="254" y="58" text-anchor="middle">scheduler</text><text class="sm" x="254" y="76" text-anchor="middle">every 10 seconds</text>
+      <rect class="t" x="360" y="30" width="140" height="70" rx="10"/><text x="430" y="58" text-anchor="middle">worker pool</text><text class="sm" x="430" y="76" text-anchor="middle">many at once</text>
+      <rect class="k" x="536" y="30" width="136" height="70" rx="10"/><text class="kt" x="604" y="58" text-anchor="middle">Meta</text><text class="kt" x="604" y="76" text-anchor="middle" style="font-size:10.5px;font-weight:400">Facebook, Instagram</text>
+      <path class="l flow" d="M148 65 H182" marker-end="url(#ar)"/><path class="l flow" d="M324 65 H358" marker-end="url(#ar)"/><path class="l flow" d="M500 65 H534" marker-end="url(#ar)"/>
+    </svg></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>The scheduler uses a fixed delay inside the backend, with no cron daemon and no external queue, and hands due jobs to a bounded worker pool.</li><li>Instagram posts create a media container first, then wait until it is ready. Videos are given a few minutes.</li><li>A circuit breaker for each platform stops calling one that keeps failing. Platform rate-limit errors are handled separately and retried after a delay.</li><li>Daily jobs check connection health and sync analytics.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s7" data-name="7 of 12 · never twice">
+    <p class="n">07</p><h2>Never post twice</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble"><p>The scariest bug here is a post going out <b>twice</b>. So each job goes through three separate steps: <b>claim</b> it, <b>call</b> Meta, <b>record</b> the result. Each step is saved on its own.</p><p>The hardest case is a timeout at the last call, when I can't know if the post went live. Then the job is <b>never retried automatically</b>. A person checks it. Try the three outcomes.</p></div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 150" role="img" aria-label="Three steps: claim the job, call Meta, record the result"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect id="p1" class="b" x="8" y="32" width="190" height="80" rx="10"/><text x="103" y="62" text-anchor="middle">1 Claim</text><text class="sm" x="103" y="82" text-anchor="middle">only one worker wins</text>
+      <rect id="p2" class="b" x="245" y="32" width="190" height="80" rx="10"/><text x="340" y="62" text-anchor="middle">2 Call Meta</text><text class="sm" x="340" y="82" text-anchor="middle">no database lock held</text>
+      <rect id="p3" class="b" x="482" y="32" width="190" height="80" rx="10"/><text x="577" y="62" text-anchor="middle">3 Record</text><text class="sm" x="577" y="82" text-anchor="middle">only if still the owner</text>
+      <path class="l" d="M198 72 H243" marker-end="url(#ar)"/><path class="l" d="M435 72 H480" marker-end="url(#ar)"/>
+    </svg>
+      <div class="tg" id="outs"><button type="button" aria-pressed="true" data-o="0">All goes well</button><button type="button" aria-pressed="false" data-o="1">Meta says no</button><button type="button" aria-pressed="false" data-o="2">Timeout at the last call</button></div>
+      <p class="roleout" id="outNote" style="margin-top:12px;min-height:3em"></p>
+    </figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>A job is claimed with a conditional update, so only one worker can win it. The result is written only if that same worker still owns the job.</li><li>Jobs stuck in processing past a threshold are recovered. If the outcome of a publish call is unknown, the job is marked "needs review" because the post might already be live.</li><li>A plain failure can be retried by a person from the Failed list, but only if nothing was ever recorded as published.</li><li>Exactly one backend instance runs, on purpose, so two schedulers never compete. The trade-off is a short gap of downtime on each deploy.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s8" data-name="8 of 12 · connected accounts">
+    <p class="n">08</p><h2>Connecting accounts safely</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble"><p>To post for a brand, SocialPost needs permission from its Facebook Page or Instagram account. Connecting is a sign-in with Meta, and the result is a <b>token</b>, like a key.</p><p>Those keys are kept <b>encrypted</b>. Every day I check whether any are close to expiring, and if one fails, the account is marked <b>needs reconnection</b>, so the team sees a clear reason instead of a mystery failure.</p></div></div>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>The connect flow stores a single-use random state in Redis (only a hash of it), tied to the browser that started it, and it expires quickly. If Redis is down, connecting fails safely.</li><li>Platform tokens are encrypted at rest with AES-256-GCM. The key lives outside the code, the app will not start without a valid one, and each value carries a key version so the key can be rotated.</li><li>Each day, tokens expiring soon are checked with Meta. After repeated failed checks the account is marked as needing reconnection and posts to it fail with a clear reason. Tokens are not silently refreshed, a person reconnects.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s9" data-name="9 of 12 · media">
+    <p class="n">09</p><h2>Handling photos and videos</h2>
+    <div class="say"><span class="face"><img src="ex_surprised.png" alt=""></span><div class="bubble"><p>People upload all sorts of files. SocialPost looks at what the file <b>really is</b>, not what its name says, and only accepts common photo and video types within size limits.</p><p>The original is <b>never changed</b>. For Instagram it makes a ready-to-post copy, either cropped to the middle or fitted on a blurred background.</p></div></div>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>The real file type is detected from the file contents. Images are JPEG, PNG, WebP or GIF, and videos are MP4 or MOV, each with a size cap.</li><li>Media is stored in Cloudflare R2. Facebook Stories get their own re-encoded copy.</li><li>The media library is separate for each brand and fills automatically when posts are saved, so abandoned uploads never show up. Removing an item only hides it, so posts that already use it keep working.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s10" data-name="10 of 12 · AI helpers">
+    <p class="n">10</p><h2>AI helpers that never publish</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble"><p>People can connect their own AI assistant, like Claude, to SocialPost using the <b>MCP</b> standard. At consent they choose <b>which brands</b> and <b>how much access</b>.</p><p>The assistant can read and write drafts. It has <b>no tool to publish, approve, reject or delete</b>. A person always decides to publish. Try the three access levels.</p><p>The same idea works in <b>WhatsApp</b>: the team and clients can chat with an assistant there, and clients can approve posts from their phone. It can't publish either.</p></div></div>
+    <figure class="fig rv">
+      <div class="tg" id="lv"><button type="button" aria-pressed="true" data-l="0">Read only</button><button type="button" aria-pressed="false" data-l="1">Read + drafts</button><button type="button" aria-pressed="false" data-l="2">Read, drafts + submit</button></div>
+      <p class="pillh">8 read tools</p>
+      <div class="pills" id="pr"><span>clients</span><span>posts</span><span>one post</span><span>calendar</span><span>analytics</span><span>connected accounts</span><span>media library</span><span>brand profile</span></div>
+      <p class="pillh">3 write tools</p>
+      <div class="pills" id="pw"><span>create draft</span><span>update draft</span><span>submit for approval</span></div>
+      <p class="pillh">no tool exists for</p>
+      <div class="pills"><span class="no">publish</span><span class="no">approve</span><span class="no">reject</span><span class="no">delete</span></div>
+    </figure>
+    <div class="shots"><figure class="shot wide rv"><img src="sp_wa1.jpg" alt="WhatsApp asking which platform and format to use" loading="lazy"><figcaption>it asks which platform and format, then waits for the photos</figcaption></figure><figure class="shot rv"><img src="sp_wa2.jpg" alt="WhatsApp drafting a caption in the brand voice" loading="lazy"><figcaption>it reads the brand profile and drafts a caption in the account voice</figcaption></figure><figure class="shot rv"><img src="sp_wa3.jpg" alt="WhatsApp draft being re-ordered to sequence 4312" loading="lazy"><figcaption>you can edit by just saying what to change. Links hidden</figcaption></figure></div><details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Assistants sign in with OAuth 2.1 and PKCE. The three access levels are capped by role, and only creators can grant more than read.</li><li>Tools act as the person and go through the same services and checks as the web app. Calls are rate limited, request and result sizes are capped, and repeated identical requests do not create duplicates.</li><li>Every call is written to an audit log. The feature is off by default and is switched on by configuration.</li><li>Each brand has a written brand profile, and assistants are told to read it before drafting.</li><li>The WhatsApp assistant answers ordinary messages using the same read-only tools. WhatsApp is a channel for drafting and approving, never for publishing, and it is still an experiment.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s11" data-name="11 of 12 · shipping safely">
+    <p class="n">11</p><h2>Shipping without breaking things</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble"><p>Every push goes through an automatic pipeline of five jobs. Before each deploy it takes a <b>backup and test-restores it</b>. After deploying it checks that the app is healthy, and <b>rolls back by itself</b> if it isn't.</p></div></div>
+    <div class="cmp rv">
+      <div><b>add-only database changes</b>Migrations may only add to the schema, enforced in CI, so an older release still runs after a rollback.</div>
+      <div><b>proven backups</b>A rollback restores code, not data, so every backup is test-restored before a deploy goes ahead.</div>
+    </div>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Pipeline: migration rules, backend tests, frontend checks, image build, then deploy over a restricted key. Backend tests include a large set that run on a real PostgreSQL database.</li><li>Nightly encrypted off-site backups are kept with an offline key.</li><li>Errors are reported to Sentry with personal data, tokens and request bodies scrubbed, and a health endpoint reports database and Redis status.</li><li>Trade-off: deploys are slower, and renaming something in the database takes several releases.</li></ul></div></details>
+  </section>
+
+  <section class="st" id="s12" data-name="12 of 12 · what next">
+    <p class="n">12</p><h2>What I would improve next</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble"><p>It's live and working, and I can already see the next steps:</p></div></div>
+    <ul class="next rv">
+      <li><b>Time zones.</b> Store times with a zone and let each user pick one, instead of one fixed zone for everyone.</li>
+      <li><b>A database-level safety net</b> for brand isolation, such as row-level security, on top of the access filter.</li>
+      <li><b>Real monitoring.</b> Metrics, tracing and uptime alerts, not only error reports.</li>
+      <li><b>More than one backend instance</b>, which means moving the scheduler out or electing a leader.</li>
+      <li><b>Browser end-to-end tests</b> for the main flows, and a proper README.</li>
+    </ul>
+  </section>
+
+  <section class="end">
+    <p class="lbl">That's the whole thing</p>
+    <h2 style="font-size:clamp(26px,4.6vw,34px);font-weight:620;letter-spacing:-.035em;margin-top:6px">Thanks for reading.</h2>
+    <p>If you'd like to talk about this project, or anything I've built, I'd love to chat.</p>
+    <div class="btns"><a class="btn solid" href="index.html#hello">Say hi</a><a class="btn" href="index.html#work">&larr; All projects</a></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var prog = $("#prog"), chip = $("#chip"), steps = $$(".st[data-name]");
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + "%";
+    var cur = null; steps.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight * 0.4) cur = s; });
+    chip.textContent = cur ? cur.getAttribute("data-name") : "intro";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var rv = $$(".rv"); rv.forEach(function (e) { if (!reduce && e.getBoundingClientRect().top > innerHeight * 0.95) e.classList.add("pre"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+    rv.forEach(function (e) { io.observe(e); });
+  } else { rv.forEach(function (e) { e.classList.remove("pre"); }); }
+  function pick(sel, fn) { $$(sel + " button").forEach(function (b) { b.addEventListener("click", function () { $$(sel + " button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); fn(b); }); }); }
+  function fill(id, ok) { var el = $(id); el.setAttribute("class", ok === 2 ? "k" : ok === 1 ? "t" : "b"); var t = el.nextElementSibling, t2 = t.nextElementSibling; var st = ok === 2 ? "fill:#fcfcfb" : ""; t.setAttribute("style", st); if (t2 && t2.tagName === "text") t2.setAttribute("style", st); }
+
+  /* step 3: tenancy */
+  var sc = [
+    { q: "Brand A", pass: true, note: "assigned to Brand A: allowed" },
+    { q: "Brand C", pass: false, note: "not assigned to Brand C: forbidden at the filter" },
+    { q: "no brand named", pass: false, note: "a brand must be named: refused at the filter" }
+  ], si = -1;
+  $("#tnGo").addEventListener("click", function () {
+    si = (si + 1) % sc.length; var s = sc[si]; $("#tq").textContent = s.q;
+    fill("#t1", s.pass ? 2 : 1); fill("#t2", s.pass ? 2 : 0);
+    var r = $("#tnRead"); r.textContent = s.pass ? "allowed" : "refused"; r.className = "read" + (s.pass ? " ok" : ""); $("#tnNote").textContent = s.note;
+  });
+
+  /* step 4: roles */
+  var roles = [
+    "Writes and edits posts, picks media, and submits them for approval. Can publish directly only if an admin marked them trusted for a brand, or the brand needs no approval.",
+    "Reviews posts at the auditor step and approves or rejects them. Can read analytics.",
+    "Manages their assigned brands and users, approves at the admin step, and can mark a creator as trusted for a brand.",
+    "A contact at the brand. Approves or rejects their own brand's posts and sees their own analytics, including over WhatsApp.",
+    "Everything: all brands, users and admins, plus each brand's approval-flow settings."
+  ];
+  function role(i) { $("#roleOut").textContent = roles[i]; }
+  pick("#roles", function (b) { role(+b.getAttribute("data-r")); }); role(0);
+
+  /* step 5: approval flow */
+  var on = { 1: true, 2: true, 3: true };
+  function flow() {
+    [1, 2, 3].forEach(function (k) { var el = $("#n" + k); el.setAttribute("class", on[k] ? "b" : "dim"); el.style.opacity = on[k] ? 1 : .45; el.style.strokeDasharray = on[k] ? "" : "4 4"; el.style.stroke = on[k] ? "" : "#6b6b6a"; });
+    var n = [1, 2, 3].filter(function (k) { return on[k]; }).length;
+    $("#stepNote").textContent = n === 3 ? "every step on: a post is reviewed three times before it is scheduled" : n === 0 ? "no steps: a post goes straight to approved and scheduled" : n + (n === 1 ? " step" : " steps") + " on: the post skips the steps that are switched off";
+  }
+  $$("#steps button").forEach(function (b) { b.addEventListener("click", function () { var k = +b.getAttribute("data-s"); on[k] = !on[k]; b.setAttribute("aria-pressed", on[k]); flow(); }); }); flow();
+
+  /* step 7: outcomes */
+  var outs = [
+    { p: [2, 2, 2], t: "Posted. The result is recorded and the post is marked Posted, with a link." },
+    { p: [2, 2, 2], t: "Failed. The reason is recorded. Because nothing went live, a person can press Retry from the Failed list.", f: true },
+    { p: [2, 1, 0], t: "Needs review. We don't know if it went live, so it is never retried automatically. A person checks first, so the post can't go out twice." }
+  ];
+  function out(i) { var o = outs[i]; ["#p1", "#p2", "#p3"].forEach(function (id, k) { fill(id, o.p[k]); }); $("#outNote").textContent = o.t; }
+  pick("#outs", function (b) { out(+b.getAttribute("data-o")); }); out(0);
+
+  /* step 10: access levels */
+  function lvl(l) { $$("#pr span").forEach(function (s) { s.className = "on"; }); $$("#pw span").forEach(function (s, k) { s.className = (l === 0 ? false : l === 1 ? k < 2 : true) ? "on" : ""; }); }
+  pick("#lv", function (b) { lvl(+b.getAttribute("data-l")); }); lvl(0);
+})();
+</script>
+</body>
+</html>

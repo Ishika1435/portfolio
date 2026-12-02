@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election voter platform, explained | Ishika Thakur</title>
+<meta name="description" content="A step-by-step walkthrough of a secure voter-data search platform: email OTP login, layered access control, fast filtered search, family-aware results and safe exports.">
+<link rel="icon" href="ex_base.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#fcfcfb; --ink:#111110; --mute:#6b6b6a; --line:#dedede; --tint:#f3f3f2; --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace; color-scheme:light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+::selection { background:var(--ink); color:var(--paper); }
+a { color:inherit; text-decoration-color:var(--line); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:text-decoration-color .2s; }
+a:hover { text-decoration-color:var(--ink); }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:6px; }
+h1,h2,h3,p,ul,pre { margin:0; }
+.mono { font-family:var(--mono); }
+.prog { position:fixed; top:0; left:0; height:2px; width:0; background:var(--ink); z-index:60; }
+.col { width:min(760px, 100% - 40px); margin-inline:auto; position:relative; }
+
+/* bar */
+.bar { position:sticky; top:0; z-index:50; background:rgba(252,252,251,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.bar .col { display:flex; align-items:center; gap:14px; height:56px; }
+.logo { font-weight:700; font-size:20px; letter-spacing:-.04em; text-decoration:none; }
+.back { font:400 13px var(--mono); color:var(--mute); text-decoration:none; margin-right:auto; }
+.back:hover { color:var(--ink); }
+.stepchip { font:500 12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mute); white-space:nowrap; }
+
+/* hero */
+.hero { padding:56px 0 40px; }
+.lbl { font:500 13px var(--mono); color:var(--mute); letter-spacing:.02em; }
+.hero h1 { margin-top:14px; font-size:clamp(34px,7vw,54px); font-weight:650; letter-spacing:-.045em; line-height:1.04; }
+.hero .lead { margin-top:18px; font-size:19px; line-height:1.5; max-width:30em; }
+.hero .lead span { color:var(--mute); }
+.tags { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+.tags span { font:400 12.5px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; color:var(--mute); }
+.btns { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:500; padding:8px 16px; border-radius:10px; border:1px solid var(--ink); text-decoration:none; transition:background .2s,color .2s; }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid { background:var(--ink); color:var(--paper); } .btn.solid:hover { background:var(--paper); color:var(--ink); }
+.two { margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.two div { border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.two b { display:block; font:500 12px var(--mono); color:var(--mute); margin-bottom:4px; }
+.two p { font-size:15px; line-height:1.45; }
+
+/* steps */
+.st { position:relative; padding:78px 0 0; }
+.st::before { content:""; position:absolute; top:0; left:50%; width:100vw; transform:translateX(-50%); border-top:1px dashed var(--line); }
+.st .n { font:500 13px var(--mono); color:var(--mute); }
+.st h2 { margin-top:6px; font-size:clamp(26px,4.6vw,34px); font-weight:620; letter-spacing:-.035em; line-height:1.12; }
+.say { margin-top:22px; display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start; }
+.face { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--ink); overflow:hidden; position:relative; background:var(--paper); }
+.face img { position:absolute; width:190%; max-width:none; left:-45%; top:-30%; }
+.bubble { border:1.5px solid var(--ink); border-radius:6px 20px 20px 20px; padding:12px 18px; font-size:17px; line-height:1.55; position:relative; }
+.bubble p + p { margin-top:10px; }
+.bubble b { font-weight:600; }
+.fig { margin-top:26px; border:1px solid var(--line); border-radius:16px; padding:14px; background:var(--paper); }
+.fig svg { display:block; width:100%; height:auto; }
+.fig figcaption, .cap { margin-top:10px; font:400 12px var(--mono); color:var(--mute); }
+.tech { margin-top:20px; border-top:1px solid var(--line); }
+.tech summary { list-style:none; cursor:pointer; padding:14px 0; font:500 13px var(--mono); display:flex; justify-content:space-between; align-items:center; }
+.tech summary::-webkit-details-marker { display:none; }
+.tech summary::after { content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; transition:transform .3s, background .2s, color .2s; }
+.tech[open] summary::after { transform:rotate(45deg); background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.tech .in { padding:2px 0 8px; display:grid; gap:12px; }
+.tech ul { padding-left:0; list-style:none; display:grid; gap:8px; }
+.tech li { padding-left:20px; position:relative; font-size:15.5px; line-height:1.55; }
+.tech li::before { content:"–"; position:absolute; left:2px; color:var(--mute); }
+.tech code, .bubble code { font:400 13px var(--mono); background:var(--tint); border-radius:5px; padding:1px 6px; }
+pre { font:400 12.5px/1.6 var(--mono); background:var(--tint); border-radius:12px; padding:14px 16px; overflow-x:auto; }
+
+/* svg diagram styling */
+.d text { font:500 12px var(--mono); fill:var(--ink); }
+.d .sm { font-size:10.5px; fill:var(--mute); font-weight:400; }
+.d .w { fill:var(--paper); }
+.d .b { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; }
+.d .t { fill:var(--tint); stroke:var(--ink); stroke-width:1.2; }
+.d .k { fill:var(--ink); stroke:var(--ink); stroke-width:1.5; }
+.d .l { stroke:var(--ink); stroke-width:1.5; fill:none; }
+.d .g { stroke:var(--mute); stroke-width:1; fill:none; stroke-dasharray:4 4; }
+.d .dim { fill:var(--tint); stroke:none; }
+.d .flow { stroke-dasharray:5 5; animation:flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-20; } }
+.d .kt { fill:var(--paper); }
+
+/* controls */
+.ctl { margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font:400 13px var(--mono); }
+.ctl input[type=range] { flex:1 1 200px; accent-color:var(--ink); }
+.ctl button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); transition:background .2s,color .2s; }
+.ctl button:hover { background:var(--ink); color:var(--paper); }
+.read { font:500 13px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+.read.ok { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.cmp { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cmp div { border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:15px; line-height:1.5; }
+.cmp b { display:block; font:500 12px var(--mono); margin-bottom:4px; }
+
+.end { padding:90px 0 80px; }
+.end p { color:var(--mute); max-width:32em; margin-top:10px; }
+.rv { transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.rv.pre { opacity:0; transform:translateY(14px); }
+@media (max-width:600px) { .fig { overflow-x:auto; -webkit-overflow-scrolling:touch; } .fig svg.wide { min-width:600px; } .two, .cmp { grid-template-columns:1fr; } .say { grid-template-columns:38px minmax(0,1fr); gap:10px; } .face { width:38px; height:38px; } .bubble { font-size:16px; padding:10px 14px; } .st { padding-top:60px; } }
+@media (prefers-reduced-motion: reduce) { .d .flow { animation:none; } .rv { transition:none; } .d .mv { display:none; } html { scroll-behavior:auto; } }
+
+.slot { margin-top:22px; border:1.5px dashed var(--line); border-radius:16px; aspect-ratio:16/9; display:grid; place-items:center; text-align:center; padding:16px; color:var(--mute); font:400 13px/1.5 var(--mono); background:repeating-linear-gradient(135deg,transparent 0 12px,var(--tint) 12px 13px); }
+.shot { margin:22px 0 0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--paper); }
+.shot img { display:block; width:100%; height:auto; }
+.shot figcaption { padding:10px 14px; font:400 12px var(--mono); color:var(--mute); border-top:1px solid var(--line); }
+.slot b { display:block; color:var(--ink); font-weight:500; margin-bottom:2px; }
+.slot img, .slot video { width:100%; height:100%; object-fit:cover; border-radius:14px; }
+.chips { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.chips button { border:1px solid var(--line); border-radius:999px; padding:5px 14px; font:500 12.5px var(--mono); transition:background .2s,color .2s,border-color .2s; background:var(--paper); }
+.chips button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.chips button[disabled] { opacity:.6; cursor:default; }
+.funnel { margin-top:16px; }
+.funnel .trk { height:14px; border-radius:999px; background:var(--tint); overflow:hidden; border:1px solid var(--line); }
+.funnel .trk i { display:block; height:100%; width:100%; background:var(--ink); border-radius:999px; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+.funnel .row { display:flex; justify-content:space-between; gap:12px; margin-top:8px; font:400 12.5px var(--mono); color:var(--mute); flex-wrap:wrap; }
+.funnel .row b { color:var(--ink); font-weight:500; }
+.seg { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.seg button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); background:var(--paper); transition:background .2s,color .2s; }
+.seg button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.callout { margin-top:22px; border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:14.5px; color:var(--mute); }
+.callout b { color:var(--ink); font-weight:500; }
+.next { margin-top:18px; display:grid; gap:10px; padding:0; list-style:none; }
+.next li { border:1px solid var(--line); border-radius:12px; padding:10px 16px; font-size:15.5px; line-height:1.5; }
+.next li b { font-weight:600; }
+</style>
+</head>
+
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar"><div class="col">
+  <a class="logo" href="index.html" aria-label="Home">i.</a>
+  <a class="back" href="index.html#work">&larr; all projects</a>
+  <span class="stepchip" id="chip">intro</span>
+</div></header>
+
+<main class="col">
+  <section class="hero">
+    <p class="lbl">Project deep dive</p>
+    <h1>Election voter platform</h1>
+    <p class="lead">A secure web app that lets campaign teams search 2.5M+ voter records in seconds, and only see the area they are allowed to see. <span>I'll walk through how it works, one step at a time, in plain words first. Open "Show the technical detail" if you want the engineering.</span></p>
+    <div class="tags"><span>Python</span><span>Flask</span><span>PostgreSQL</span><span>Redis</span><span>Nginx</span><span>Gunicorn</span><span>AWS EC2</span></div>
+    <div class="btns"><a class="btn solid" href="#s1">Start the walkthrough &darr;</a><a class="btn" href="https://github.com/Ishika1435/voter-data-platform-showcase" rel="noopener" target="_blank">Architecture write-up &nearr;</a></div>
+    <div class="two">
+      <div><b>before</b><p>Finding records took <b style="display:inline;font:inherit;color:inherit">1 to 2 minutes</b> per search, and exports were a manual job.</p></div>
+      <div><b>after</b><p>Searches come back in <b style="display:inline;font:inherit;color:inherit">a few seconds</b>, and exports are one click.</p></div>
+    </div>
+    <div class="callout"><b>A note on this page.</b> This was an internship project for a client, so the code is private. Everything here is about how the system works. No client names, no real data, no credentials, no code.</div>
+    <div class="callout"><b>About the screens.</b> This was an on-demand project and the requirements kept changing while it was being built, so the interface was never the priority. The screens are plain and working, and the effort went into the data, the speed and the access rules.</div>
+
+  </section>
+
+  <!-- 01 -->
+  <section class="st" id="s1" data-name="1 of 9 · the problem">
+    <p class="n">01</p><h2>The problem: a huge list, and the wrong tools</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble">
+      <p>During an election, teams need to look people up in a voter list with <b>2.5M+ rows</b>: by name, address, ID, and more. The old way was slow, and the list is sensitive.</p>
+      <p>So the real brief had two halves. <b>Make it fast.</b> And <b>make it safe</b>: only the right person, seeing only their own area, with a record of what they took.</p>
+    </div></div>
+  </section>
+
+  <!-- 02 -->
+  <section class="st" id="s2" data-name="2 of 9 · the big picture">
+    <p class="n">02</p><h2>The big picture: four parts doing one job</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>Think of a building with a front desk. <b>Nginx</b> is the front desk: it takes visitors in over a secure connection. <b>Gunicorn</b> runs several copies of my <b>Flask</b> app, like several staff members. <b>Redis</b> is the sticky-note board for fast, short-lived things. <b>PostgreSQL</b> is the filing room where the real records live.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 270" role="img" aria-label="Architecture: browser to Nginx to Gunicorn and Flask, which talks to Redis and PostgreSql, all on one AWS EC2 server"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="g" x="150" y="8" width="522" height="254" rx="14"/>
+      <text class="sm" x="164" y="28">one AWS EC2 server</text>
+      <rect class="b" x="14" y="107" width="100" height="56" rx="10"/><text x="64" y="132" text-anchor="middle">Browser</text><text class="sm" x="64" y="149" text-anchor="middle">the user</text>
+      <rect class="b" x="172" y="107" width="100" height="56" rx="10"/><text x="222" y="132" text-anchor="middle">Nginx</text><text class="sm" x="222" y="149" text-anchor="middle">front desk</text>
+      <rect class="t" x="316" y="95" width="130" height="80" rx="10"/><text x="381" y="124" text-anchor="middle">Gunicorn</text><text x="381" y="141" text-anchor="middle">+ Flask app</text><text class="sm" x="381" y="160" text-anchor="middle">the staff</text>
+      <rect class="b" x="520" y="40" width="130" height="56" rx="10"/><text x="585" y="65" text-anchor="middle">Redis</text><text class="sm" x="585" y="82" text-anchor="middle">sessions, limits</text>
+      <rect class="k" x="520" y="174" width="130" height="56" rx="10"/><text class="kt" x="585" y="199" text-anchor="middle">PostgreSQL</text><text class="kt" x="585" y="216" text-anchor="middle" style="font-size:10.5px;font-weight:400">the records</text>
+      <path class="l" d="M114 135 H170" marker-end="url(#ar)"/><path class="l" d="M272 135 H314" marker-end="url(#ar)"/>
+      <path class="l" d="M446 112 L518 74" marker-end="url(#ar)"/><path class="l" d="M446 158 L518 196" marker-end="url(#ar)"/>
+    </svg><figcaption>Everything runs on one server. Redis and PostgreSQL are only reachable from the app itself.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Nginx terminates HTTPS and reverse-proxies to Gunicorn; the app trusts the proxy headers so it sees the real client address and scheme.</li><li>Gunicorn runs multiple worker processes of the Flask app, so several searches can run at once.</li><li>PostgreSQL is accessed through SQLAlchemy with a connection pool, so requests reuse connections instead of opening a new one each time.</li><li>Redis holds server-side sessions and the counters used for rate limiting. Both need to be fast and both can expire on their own.</li></ul></div></details>
+  </section>
+
+  <!-- 03 -->
+  <section class="st" id="s3" data-name="3 of 9 · logging in">
+    <p class="n">03</p><h2>Logging in with a one-time code</h2>
+    <div class="say"><span class="face"><img src="ex_surprised.png" alt=""></span><div class="bubble">
+      <p>No passwords to leak. You type your email, and if it is on the approved list, a <b>short-lived code</b> is emailed to you. Type it in and you are in.</p>
+      <p>If anything is wrong (unknown email, wrong code, expired code) the message is the <b>same vague one</b>. That way nobody can use the login box to find out who is on the list.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 130" role="img" aria-label="Four steps: enter email, check it is approved, email a short-lived code, verify the code then delete it"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="b" x="8" y="28" width="150" height="70" rx="10"/><text x="83" y="58" text-anchor="middle">1 Enter email</text><text class="sm" x="83" y="77" text-anchor="middle">and pick a role</text>
+      <rect class="b" x="178" y="28" width="150" height="70" rx="10"/><text x="253" y="58" text-anchor="middle">2 On the list?</text><text class="sm" x="253" y="77" text-anchor="middle">vague error if not</text>
+      <rect class="b" x="348" y="28" width="150" height="70" rx="10"/><text x="423" y="58" text-anchor="middle">3 Code emailed</text><text class="sm" x="423" y="77" text-anchor="middle">expires in minutes</text>
+      <rect class="k" x="518" y="28" width="154" height="70" rx="10"/><text class="kt" x="595" y="58" text-anchor="middle">4 Code checked</text><text class="kt" x="595" y="77" text-anchor="middle" style="font-size:10.5px;font-weight:400">then deleted</text>
+      <path class="l flow" d="M158 63 H176" marker-end="url(#ar)"/><path class="l flow" d="M328 63 H346" marker-end="url(#ar)"/><path class="l flow" d="M498 63 H516" marker-end="url(#ar)"/>
+    </svg><figcaption>The code can only be used once.</figcaption></figure>
+    <figure class="shot rv"><img src="v_login.jpg" alt="The email code login screen with a User or Admin choice and a small maths question" loading="lazy"><figcaption>the login screen: pick your role, get a code by email, answer a tiny maths check. Plain on purpose</figcaption></figure><details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>The code comes from a cryptographically secure random generator, is stored with an expiry time, and is removed after one successful use or once it has expired.</li><li>Sending and verifying are rate limited separately, with verification much stricter, to slow down guessing.</li><li>Admins and normal users log in through separate checks against separate approved lists.</li><li>After login the app sets a role and sends the user to the right screen (admin dashboard, search, or a choice if they have more than one kind of access).</li></ul></div></details>
+  </section>
+
+  <!-- 04 -->
+  <section class="st" id="s4" data-name="4 of 9 · who sees what">
+    <p class="n">04</p><h2>Who can see what</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble">
+      <p>Being logged in is not enough. Voter data is organised like a map: <b>region, then zone, then ward</b>. Each user is given access to specific ones only.</p>
+      <p>Every search is checked <b>on the server, level by level</b>. Hiding a button in the page would not be security, because anyone can fake a request. Press the button to try some requests.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 190" role="img" aria-label="A request passes three checks in order: region, zone, ward"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect id="aq" class="t" x="8" y="60" width="110" height="70" rx="10"/><text x="63" y="90" text-anchor="middle">request</text><text class="sm" id="aqs" x="63" y="108" text-anchor="middle">Region A</text>
+      <rect id="a1" class="b" x="170" y="60" width="140" height="70" rx="10"/><text x="240" y="90" text-anchor="middle">region check</text><text class="sm" x="240" y="108" text-anchor="middle">allowed here?</text>
+      <rect id="a2" class="b" x="350" y="60" width="140" height="70" rx="10"/><text x="420" y="90" text-anchor="middle">zone check</text><text class="sm" x="420" y="108" text-anchor="middle">allowed here?</text>
+      <rect id="a3" class="b" x="530" y="60" width="140" height="70" rx="10"/><text x="600" y="90" text-anchor="middle">ward check</text><text class="sm" x="600" y="108" text-anchor="middle">allowed here?</text>
+      <path class="l" d="M118 95 H168" marker-end="url(#ar)"/><path class="l" d="M310 95 H348" marker-end="url(#ar)"/><path class="l" d="M490 95 H528" marker-end="url(#ar)"/>
+    </svg><div class="ctl"><button id="accGo" type="button">Try next request</button><span class="read" id="accRead">press the button</span><span class="cap" id="accNote" style="margin:0"></span></div></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Access is stored as three levels of grants per user. A search must name region, zone and ward, and all three must be granted, otherwise the server answers with a refusal before any data is read.</li><li>The same check guards search and both exports, so a user cannot export what they cannot search.</li><li>Roles (user, vendor, admin) are enforced by small decorators placed on each route.</li></ul></div></details>
+  </section>
+
+  <!-- 05 -->
+  <section class="st" id="s5" data-name="5 of 9 · fast search">
+    <p class="n">05</p><h2>Making search fast</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>The trick is to <b>shrink the haystack first</b>. The ward is always required, so the database starts with one ward, not the whole list. Then every extra box you fill in narrows it further.</p>
+      <p>Results then come back <b>100 at a time</b> as pages, so the screen never has to hold thousands of rows.</p>
+    </div></div>
+    <figure class="fig rv">
+      <p class="cap" style="margin:0 0 10px">Tap the filters to switch them on. The sizes are illustrative, not real data.</p>
+      <div class="chips" id="chips">
+        <button type="button" aria-pressed="true" disabled>Ward (always)</button>
+        <button type="button" data-f="0.15" aria-pressed="false">Name words</button>
+        <button type="button" data-f="0.05" aria-pressed="false">Address words</button>
+        <button type="button" data-f="0.01" aria-pressed="false">ID number</button>
+        <button type="button" data-f="0.02" aria-pressed="false">Phone</button>
+      </div>
+      <div class="funnel"><div class="trk"><i id="fbar"></i></div><div class="row"><span>rows to look through: <b id="frows">20,000</b></span><span id="fpages">200 pages of 100</span></div></div>
+    </figure>
+    <figure class="shot rv"><img src="v_search.jpg" alt="A generated summary of one area: total voters, share with a mobile number, families, age bands and common surnames" loading="lazy"><figcaption>the summary for one search: totals, age groups and common surnames. Shown with counts only, no personal rows</figcaption></figure><details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Filters are added to the query only when the user fills them in, and every value goes in as a bound parameter, never pasted into the SQL text. That keeps it safe from SQL injection.</li><li>Name matching splits the typed words and requires every word to match, so the order does not matter. Other fields use partial matching.</li><li>A separate count query gives the total, so the page can show "page 3 of 40" without loading everything.</li><li>Indexes on the area columns and a connection pool take the search from minutes to seconds.</li></ul></div></details>
+  </section>
+
+  <!-- 06 -->
+  <section class="st" id="s6" data-name="6 of 9 · families">
+    <p class="n">06</p><h2>Searching by family</h2>
+    <div class="say"><span class="face"><img src="ex_blush.png" alt=""></span><div class="bubble">
+      <p>Campaigns often visit <b>homes</b>, not individuals. So search has three ways to show results: just the people who match, <b>whole families</b> of anyone who matches, or <b>one person per family</b>.</p>
+      <p>Try the three modes. Dark dots are what you would get back.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 150" role="img" aria-label="Three families of people; dots shown dark are returned depending on the chosen mode"><g id="fam"></g></svg>
+      <div class="seg" id="famSeg"><button type="button" aria-pressed="true" data-m="0">Only matches</button><button type="button" aria-pressed="false" data-m="1">Whole families</button><button type="button" aria-pressed="false" data-m="2">One per family</button></div>
+      <p class="cap" id="famNote">the people who match the filters, nothing more</p>
+    </figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Whole-family mode first finds the family IDs of anyone matching, then fetches every record with those IDs, ordered by family.</li><li>One-per-family mode keeps a single row per family ID, chosen with a stable ordering so the result does not jump around between pages.</li><li>Pagination and counts are computed on the same grouped result, so the page numbers stay correct in every mode.</li></ul></div></details>
+  </section>
+
+  <!-- 07 -->
+  <section class="st" id="s7" data-name="7 of 9 · exports">
+    <p class="n">07</p><h2>Exporting safely</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble">
+      <p>Teams need the list on paper or in a spreadsheet. Exports run through <b>exactly the same checks as search</b>, then become a CSV or PDF file.</p>
+      <p>Because exports are where data walks out the door, they are <b>limited per minute and counted per user</b>. The admin can see who exported how much.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 120" role="img" aria-label="Export flow: same checks, fetch all rows, build CSV or PDF, count the export"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="b" x="8" y="25" width="150" height="70" rx="10"/><text x="83" y="55" text-anchor="middle">same checks</text><text class="sm" x="83" y="74" text-anchor="middle">login, area, CAPTCHA</text>
+      <rect class="b" x="178" y="25" width="150" height="70" rx="10"/><text x="253" y="55" text-anchor="middle">fetch all rows</text><text class="sm" x="253" y="74" text-anchor="middle">no paging</text>
+      <rect class="t" x="348" y="25" width="150" height="70" rx="10"/><text x="423" y="55" text-anchor="middle">build the file</text><text class="sm" x="423" y="74" text-anchor="middle">CSV or PDF</text>
+      <rect class="k" x="518" y="25" width="154" height="70" rx="10"/><text class="kt" x="595" y="55" text-anchor="middle">count it</text><text class="kt" x="595" y="74" text-anchor="middle" style="font-size:10.5px;font-weight:400">per user usage</text>
+      <path class="l flow" d="M158 60 H176" marker-end="url(#ar)"/><path class="l flow" d="M328 60 H346" marker-end="url(#ar)"/><path class="l flow" d="M498 60 H516" marker-end="url(#ar)"/>
+    </svg></figure>
+    <figure class="shot rv"><img src="v_sample.jpg" alt="The vendor dashboard where a sample download is requested by district, taluka, area and booth" loading="lazy"><figcaption>the vendor dashboard: choose district, taluka, area and booth, then download a sample</figcaption></figure><figure class="shot rv"><img src="v_orders.jpg" alt="A list of past orders with payment status, approval status and a download action" loading="lazy"><figcaption>order history: each order shows payment and approval status, and the download unlocks only once approved. Test orders</figcaption></figure><details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>CSV files include a byte-order mark so Excel opens regional scripts correctly.</li><li>PDFs are built on the server in landscape A4 with a repeating header row and a footer line with time and user.</li><li>Exports in each mode (matches, whole families, one per family) reuse the same filter builder as search.</li></ul></div></details>
+  </section>
+
+  <!-- 08 -->
+  <section class="st" id="s8" data-name="8 of 9 · defences">
+    <p class="n">08</p><h2>Layers of defence</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble">
+      <p>No single lock is enough, so a request has to get past <b>several</b>. If one fails, the next still holds. A request only reaches the data after passing every gate.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 110" role="img" aria-label="A request passes six gates in order: rate limit, CSRF token, session, CAPTCHA, access check, then the query"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#111110" stroke-width="1.5"/></marker></defs>
+      <rect class="b" x="6" y="30" width="100" height="50" rx="9"/><text x="56" y="60" text-anchor="middle">Rate limit</text>
+      <rect class="b" x="118" y="30" width="100" height="50" rx="9"/><text x="168" y="60" text-anchor="middle">CSRF token</text>
+      <rect class="b" x="230" y="30" width="100" height="50" rx="9"/><text x="280" y="60" text-anchor="middle">Session</text>
+      <rect class="b" x="342" y="30" width="100" height="50" rx="9"/><text x="392" y="60" text-anchor="middle">CAPTCHA</text>
+      <rect class="b" x="454" y="30" width="108" height="50" rx="9"/><text x="508" y="60" text-anchor="middle">Access check</text>
+      <rect class="k" x="574" y="30" width="100" height="50" rx="9"/><text class="kt" x="624" y="60" text-anchor="middle">The query</text>
+      <path class="l flow" d="M106 55 H116" marker-end="url(#ar)"/><path class="l flow" d="M218 55 H228" marker-end="url(#ar)"/><path class="l flow" d="M330 55 H340" marker-end="url(#ar)"/><path class="l flow" d="M442 55 H452" marker-end="url(#ar)"/><path class="l flow" d="M562 55 H572" marker-end="url(#ar)"/>
+    </svg></figure>
+    <div class="cmp">
+      <div><b>against bots and guessing</b>Rate limits, CAPTCHA, short-lived codes and vague login errors.</div>
+      <div><b>against forged requests</b>CSRF tokens, and cookies that only travel over HTTPS and cannot be read by page scripts.</div>
+    </div>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul><li>Sessions live in Redis on the server and the browser only holds a signed ID, so there is nothing sensitive in the cookie itself.</li><li>Rate limits are stored in Redis, so they are shared by every Gunicorn worker.</li><li>A rotating log file records application events, so a problem can be traced without the log growing forever.</li><li>An admin area manages who is allowed in, what they can access, and how much they can export.</li></ul></div></details>
+  </section>
+
+  <!-- 09 -->
+  <section class="st" id="s9" data-name="9 of 9 · what's next">
+    <p class="n">09</p><h2>What I'd do next</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>It ran through live election cycles with real clients, and I'm proud of it. Looking back with fresh eyes, here is what I would improve:</p>
+    </div></div>
+    <ul class="next rv">
+      <li><b>Move all secrets out of the code</b> and into environment settings or a secrets manager, so nothing sensitive ever sits in a file.</li>
+      <li><b>Store login codes as hashes</b> and compare them in constant time.</li>
+      <li><b>Share one access-check function</b> across search and both exports, instead of three near-copies.</li>
+      <li><b>Add automated tests</b> for the access rules, since those are the most important thing to never break.</li>
+      <li><b>Background jobs for big exports</b>, so a very large file is built in a queue and delivered when ready.</li>
+      <li><b>Faster partial matching</b> with trigram indexes, for even quicker address and name searches.</li>
+    </ul>
+  </section>
+
+  <section class="end">
+    <p class="lbl">That's the whole thing</p>
+    <h2 style="font-size:clamp(26px,4.6vw,34px);font-weight:620;letter-spacing:-.035em;margin-top:6px">Thanks for reading.</h2>
+    <p>If you'd like to talk about this project, or anything I've built, I'd love to chat.</p>
+    <div class="btns"><a class="btn solid" href="index.html#hello">Say hi</a><a class="btn" href="index.html#work">&larr; All projects</a></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var prog = $("#prog"), chip = $("#chip"), steps = $$(".st[data-name]");
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + "%";
+    var cur = null; steps.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight * 0.4) cur = s; });
+    chip.textContent = cur ? cur.getAttribute("data-name") : "intro";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var rv = $$(".rv"); rv.forEach(function (e) { if (!reduce && e.getBoundingClientRect().top > innerHeight * 0.95) e.classList.add("pre"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+    rv.forEach(function (e) { io.observe(e); });
+  } else { rv.forEach(function (e) { e.classList.remove("pre"); }); }
+
+  /* step 4: access check demo */
+  var sc = [
+    { q: "Region A, Zone 2, Ward 7", pass: 3, note: "all three granted: results returned" },
+    { q: "Region B, Zone 1, Ward 3", pass: 0, note: "no access to this region: refused at once" },
+    { q: "Region A, Zone 5, Ward 1", pass: 1, note: "region ok, zone not granted: refused" },
+    { q: "Region A, Zone 2, Ward 9", pass: 2, note: "zone ok, ward not granted: refused" }
+  ], si = -1, ids = ["#a1", "#a2", "#a3"], aq = $("#aqs"), rd = $("#accRead"), nt = $("#accNote");
+  function show() {
+    var s = sc[si]; aq.textContent = s.q.split(",")[0];
+    ids.forEach(function (id, k) { var el = $(id); el.setAttribute("class", k < s.pass ? "k" : (k === s.pass ? "t" : "b")); });
+    $("#a1").nextElementSibling.setAttribute("style", s.pass > 0 ? "fill:#fcfcfb" : "");
+    ids.forEach(function (id, k) { var t = $(id).nextElementSibling, t2 = t.nextElementSibling; var on = k < s.pass; t.setAttribute("style", on ? "fill:#fcfcfb" : ""); t2.setAttribute("style", on ? "fill:#fcfcfb" : ""); });
+    rd.textContent = s.pass === 3 ? "allowed" : "refused"; rd.className = "read" + (s.pass === 3 ? " ok" : ""); nt.textContent = s.q + " · " + s.note;
+  }
+  $("#accGo").addEventListener("click", function () { si = (si + 1) % sc.length; show(); });
+
+  /* step 5: funnel */
+  var base = 20000, fb = $("#fbar"), fr = $("#frows"), fp = $("#fpages");
+  function funnel() {
+    var n = base; $$("#chips button[data-f]").forEach(function (b) { if (b.getAttribute("aria-pressed") === "true") n = Math.max(1, Math.round(n * +b.getAttribute("data-f"))); });
+    fb.style.width = Math.max(1.5, n / base * 100) + "%"; fr.textContent = n.toLocaleString("en-US");
+    var p = Math.ceil(n / 100); fp.textContent = p + (p === 1 ? " page" : " pages") + " of 100";
+  }
+  $$("#chips button[data-f]").forEach(function (b) { b.addEventListener("click", function () { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); funnel(); }); });
+  funnel();
+
+  /* step 6: families */
+  var NS = "http://www.w3.org/2000/svg", fam = $("#fam"), fams = [[1, 0, 0, 1], [0, 0, 1], [0, 1, 0, 0, 0]], dots = [];
+  var gx = [40, 260, 470];
+  fams.forEach(function (f, i) {
+    var rr = document.createElementNS(NS, "rect"); rr.setAttribute("class", "b"); rr.setAttribute("x", gx[i] - 16); rr.setAttribute("y", 24); rr.setAttribute("width", 190); rr.setAttribute("height", 100); rr.setAttribute("rx", 14); rr.setAttribute("style", "stroke-dasharray:4 4;stroke:#6b6b6a;stroke-width:1"); fam.appendChild(rr);
+    f.forEach(function (m, k) { var c = document.createElementNS(NS, "circle"); c.setAttribute("cx", gx[i] + 16 + k * 30); c.setAttribute("cy", 74); c.setAttribute("r", 11); c.setAttribute("stroke", "#111110"); c.setAttribute("stroke-width", 1.5); fam.appendChild(c); dots.push({ el: c, f: i, k: k, m: m }); });
+  });
+  var notes = ["the people who match the filters, nothing more", "everyone in any family that has a match", "one person for each family that has a match"];
+  function famPaint(mode) {
+    dots.forEach(function (d) {
+      var famHas = fams[d.f].indexOf(1) > -1, firstMatch = fams[d.f].indexOf(1), on = mode === 0 ? d.m === 1 : mode === 1 ? famHas : (famHas && d.k === firstMatch);
+      d.el.setAttribute("fill", on ? "#111110" : "#fcfcfb"); d.el.style.transition = "fill .3s";
+    });
+    $("#famNote").textContent = notes[mode];
+  }
+  $$("#famSeg button").forEach(function (b) { b.addEventListener("click", function () { $$("#famSeg button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); famPaint(+b.getAttribute("data-m")); }); });
+  famPaint(0);
+})();
+</script>
+</body>
+</html>

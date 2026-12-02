@@ -124,6 +124,8 @@ h1, h2, h3, p { margin: 0; }
 @keyframes zf { 0% { transform: translate(0, 10px) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(18px, -30px) scale(1.1); opacity: 0; } }
 
 /* project guide: she explains the project */
+.dive { display: inline-flex; width: fit-content; justify-self: start; align-self: start; align-items: center; gap: 8px; margin-bottom: 14px; font: 500 14px var(--sans); background: var(--ink); color: var(--paper); padding: 7px 16px; border-radius: 10px; text-decoration: none; border: 1px solid var(--ink); transition: background .2s, color .2s; }
+.dive:hover { background: var(--paper); color: var(--ink); } .dive span { font-family: var(--mono); transition: transform .25s; } .dive:hover span { transform: translateX(3px); }
 .guide { min-height: 38px; }
 .g-av { display: block; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); overflow: hidden; background: var(--paper); flex: none; position: relative; }
 .g-av img { position: absolute; width: 190%; max-width: none; left: -45%; top: -30%; }
@@ -153,7 +155,7 @@ h1, h2, h3, p { margin: 0; }
 .out { font: 400 18px/1 var(--mono); text-decoration: none; padding: 20px 4px 0 10px; color: var(--mute); transition: transform .25s, color .2s; }
 .out:hover { color: var(--ink); transform: translate(3px, -3px); }
 .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1); }
-.item.open .more { grid-template-rows: 1fr; }
+.item.open .more, .row.open .more { grid-template-rows: 1fr; }
 .more > div { overflow: hidden; }
 .in { padding: 0 0 24px 26px; display: grid; gap: 14px; }
 .in ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; }
@@ -188,6 +190,14 @@ h1, h2, h3, p { margin: 0; }
 
 /* record */
 .rows { border-top: 1px solid var(--line); }
+.row .d::after { content: "+"; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 12px; border: 1px solid var(--line); border-radius: 50%; font: 500 14px/1 var(--mono); color: var(--ink); vertical-align: middle; transition: transform .3s cubic-bezier(.2,.8,.2,1), background .2s, color .2s, border-color .2s; }
+.row > button:hover .d::after { border-color: var(--ink); }
+.row.open .d::after { content: "+"; transform: rotate(45deg); background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 22px; }
+.hrow h2 { margin: 0; }
+.xall { font: 400 12px var(--mono); color: var(--mute); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; transition: color .2s, border-color .2s; }
+.xall:hover { color: var(--ink); border-color: var(--ink); }
+.grp { font: 500 12px var(--mono); color: var(--mute); margin: 38px 0 12px; letter-spacing: .02em; } .grp.first { margin-top: 0; }
 .row { border-bottom: 1px solid var(--line); }
 .row > button { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 16px 0; }
 .tile { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 600 15px var(--mono); border: 1px solid var(--ink); }
@@ -199,8 +209,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* toolbox board */
 .hint { font: 400 12.5px var(--mono); color: var(--mute); margin-bottom: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.hint button { border: 1px solid var(--ink); border-radius: 8px; padding: 2px 10px; font: 500 12px var(--mono); color: var(--ink); }
-.hint button:hover { background: var(--ink); color: var(--paper); }
+.hint button { -webkit-appearance: none; appearance: none; background: var(--paper); cursor: pointer; border: 1px solid var(--ink); border-radius: 8px; padding: 2px 10px; font: 500 12px var(--mono); color: var(--ink); transition: background .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .hint button:hover { background: var(--ink); color: var(--paper); } }
+.hint button:active { background: var(--ink); color: var(--paper); }
+.hint button:focus { outline: none; } .hint button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .hint .acts { display: flex; gap: 8px; }
 .board { position: relative; height: 340px; border: 1px dashed var(--mute); border-radius: 16px; overflow: hidden; touch-action: pan-y; background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px); background-size: 20px 20px; }
 .board.tidy .chip { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -211,7 +223,21 @@ h1, h2, h3, p { margin: 0; }
 /* off the clock */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .off-intro { max-width: 30em; color: var(--mute); margin-bottom: 26px; }
-.off { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 34px; align-items: start; }
+.off { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: start; }
+.shelf { padding-top: 26px; max-width: 380px; }
+.shelf .sh-say { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 12px; align-items: start; }
+.shelf .sh-face { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--ink); overflow: hidden; position: relative; background: var(--paper); }
+.shelf .sh-face img { position: absolute; width: 190%; max-width: none; left: -45%; top: -30%; }
+.shelf .sh-b { border: 1.5px solid var(--ink); border-radius: 6px 18px 18px 18px; padding: 10px 16px; font: 400 20px/1.25 "Patrick Hand", "Comic Sans MS", cursive; }
+.shelf .books { margin-top: 26px; display: flex; align-items: flex-end; gap: 6px; padding: 0 4px; border-bottom: 2px solid var(--ink); height: 210px; }
+.shelf .bk { border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; width: 34px; display: grid; place-items: center; font: 400 15px "Patrick Hand", cursive; writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 0; }
+.shelf .bk { font-size: 14px; white-space: nowrap; }
+.shelf .bk.k { background: var(--ink); color: var(--paper); height: 90px; width: 44px; }
+.shelf .bk.a { height: 190px; } .shelf .bk.b { height: 200px; width: 38px; } .shelf .bk.c { height: 160px; } .shelf .bk.d { height: 175px; width: 32px; }
+.shelf .bk.t { background: var(--tint); }
+.shelf .bk.g { border-style: dashed; border-color: var(--mute); color: var(--mute); height: 110px; }
+.shelf .sh-cap { margin-top: 10px; font: 400 12.5px var(--mono); color: var(--mute); }
+
 .nb { position: relative; isolation: isolate; border: 1.5px solid var(--ink); border-radius: 10px 14px 14px 10px; background: var(--paper); transform: rotate(-.5deg); }
 .nb::before { content: ""; position: absolute; inset: 7px -7px -7px 7px; border: 1.5px solid var(--line); border-radius: 10px 14px 14px 10px; z-index: -1; }
 .nb-spiral { position: absolute; left: 0; top: 0; bottom: 0; width: 34px; border-right: 1.5px solid var(--line); background: radial-gradient(circle at 17px 16px, var(--paper) 0 4.5px, var(--ink) 5px 6.5px, transparent 7px) 0 22px / 34px 32px repeat-y; }
@@ -246,6 +272,14 @@ h1, h2, h3, p { margin: 0; }
 .bm.shake { animation: shake .4s; }
 @keyframes shake { 20%, 60% { transform: rotate(1.8deg) translateX(-5px); } 40%, 80% { transform: rotate(1.8deg) translateX(5px); } }
 
+.ab { margin-top: 22px; max-width: 34em; color: var(--mute); font-size: 17px; line-height: 1.55; }
+.also { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
+.also li, .also a { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; text-decoration: none; transition: border-color .2s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.also li { margin: 0; } .also li > a { border: 0; padding: 0; border-radius: 0; }
+.also li:hover, .also li:has(a):hover { border-color: var(--ink); transform: translateY(-2px); }
+.also b { font: 500 14.5px var(--sans); }
+.also span { font: 400 12px var(--mono); color: var(--mute); }
+
 /* hello */
 .hi p.t { font-size: clamp(24px, 4.6vw, 32px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; max-width: 16em; }
 .hi p.s { margin-top: 12px; color: var(--mute); max-width: 30em; }
@@ -253,6 +287,56 @@ h1, h2, h3, p { margin: 0; }
 .ll a, .ll button { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 500; transition: padding .3s cubic-bezier(.2,.8,.2,1); }
 .ll a:hover, .ll button:hover { padding-left: 8px; }
 .ll span { font: 400 12.5px var(--mono); color: var(--mute); }
+
+/* footer: status-code stage, stickers, bug game */
+.stage { margin-top: 64px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 26px; align-items: center; }
+.fstk { position: relative; width: 150px; }
+.fbtn { display: block; width: 100%; padding: 0; cursor: pointer; transition: transform .3s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
+.fbtn { background: none; border: 0; border-radius: 14px; }
+.fbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.fbtn:hover { transform: scale(1.03); } .fbtn:active { transform: scale(.96); }
+.fbtn.jump { animation: jump .7s cubic-bezier(.3,1.4,.5,1); }
+@keyframes jump { 30% { transform: translateY(-22px) rotate(-3deg); } 60% { transform: translateY(0) rotate(2deg); } }
+.fav { display: block; position: relative; width: 100%; aspect-ratio: 1; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+.fav img { position: absolute; display: block; pointer-events: none; -webkit-user-drag: none; }
+.fav .ln { left: 0; top: 0; width: 100%; height: 100%; }
+.fav .pu { height: auto; transform-origin: 50% 50%; animation: blink 5.5s 2.6s infinite; transition: transform .12s linear; }
+.fav .pl { left: 40.73%; top: 43.26%; width: 3.46%; }
+.fav .pr { left: 56.09%; top: 42.88%; width: 3.75%; }
+.fav .ex { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+.fav .ex.on { opacity: 1; animation: expop .28s cubic-bezier(.2,.9,.3,1.25); }
+.fav.is-ex .ln, .fav.is-ex .pu { opacity: 0; }
+.fsay { min-width: 0; }
+.fcode { display: inline-flex; align-items: baseline; gap: 10px; font: 500 13px var(--mono); border: 1px solid var(--ink); border-radius: 999px; padding: 3px 12px; }
+.fcode b { font-weight: 600; }
+.fcode.pop { animation: bpop .32s cubic-bezier(.2,.9,.3,1.3); }
+.fline { margin-top: 12px; font: 400 22px/1.2 "Patrick Hand", "Comic Sans MS", cursive; max-width: 20em; min-height: 54px; }
+.fline a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.album { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sk { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px dashed var(--mute); overflow: hidden; display: grid; place-items: center; font: 500 12px var(--mono); color: var(--mute); background: var(--paper); transition: border-color .3s, transform .3s cubic-bezier(.3,1.5,.5,1); }
+.sk img { position: absolute; width: 190%; max-width: none; left: -45%; top: -30%; opacity: 0; transition: opacity .3s; }
+.sk.got { border: 1.5px solid var(--ink); }
+.sk.got img { opacity: 1; } .sk.got span { display: none; }
+.sk.new { animation: skpop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes skpop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.sk.bonus { display: none; cursor: pointer; padding: 0; } .sk.bonus.show, .sk.bonus.got { display: grid; } .sk.bonus > svg { display: none; width: 20px; height: 20px; } .sk.bonus.got { cursor: default; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); } .sk.bonus.got > svg { display: block; } .sk.bonus.got > span { display: none; }
+.sk.bonus svg { width: 20px; height: 20px; }
+.acount { font: 400 12px var(--mono); color: var(--mute); margin-left: 6px; }
+.fbar { margin-top: 56px; padding: 18px 0 0; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; font: 400 12px var(--mono); color: var(--mute); }
+.fbar .now { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fbar .now i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); animation: blink 2.4s infinite; }
+.undo { display: inline-flex; align-items: center; gap: 6px; font: 400 12px var(--mono); color: var(--mute); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; transition: color .2s, border-color .2s, background .2s; }
+.undo:hover { color: var(--ink); border-color: var(--ink); }
+.hunt { position: relative; }
+.bug { position: absolute; z-index: 20; left: 0; top: 0; width: 46px; height: 46px; padding: 0; cursor: crosshair; color: var(--ink); touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .62s cubic-bezier(.4,.1,.3,1); will-change: transform; }
+body.hunting a, body.hunting .tog, body.hunting .ico, body.hunting .btn, body.hunting #mail { pointer-events: none; }
+body.hunting .hunt a, body.hunting .hunt button { pointer-events: auto; }
+.bug svg { width: 100%; height: 100%; display: block; animation: scuttle .18s infinite alternate; }
+.bug.hit svg { animation: none; transform: scale(1.3) rotate(25deg); }
+.bug[hidden] { display: none; }
+@keyframes scuttle { to { transform: translateY(-1.5px) rotate(4deg); } }
+@media (max-width: 560px) { .stage { grid-template-columns: 1fr; gap: 12px; } .fstk { width: 124px; } .fline { font-size: 21px; min-height: 0; } }
+
 footer { margin-top: 80px; padding: 22px 0 48px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 400 12px var(--mono); color: var(--mute); }
 kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
 
@@ -278,6 +362,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
   .bar a.nl:nth-of-type(n+4) { display: none; }
   .board { height: 400px; }
   .off { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .shelf { padding-top: 0; }
   .sheet { font-size: 19px; padding-left: 46px; }
   .rails::before, .rails::after { display: none; }
   .stk { position: relative; right: auto; top: auto; width: 132px; margin: -6px 0 6px -14px; }
@@ -303,7 +388,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     <a class="nl" href="#about" data-nav="about">about</a>
     <a class="nl" href="#record" data-nav="record">record</a>
     <a class="nl" href="#toolbox" data-nav="toolbox">toolbox</a>
-    <a class="nl" href="#journal" data-nav="journal">journal</a>
+    <a class="nl" href="more.html">more</a>
     <a class="nl" href="#hello" data-nav="hello">hello</a>
     <button class="k" id="palBtn" aria-label="Open command menu">⌘K</button>
   </div>
@@ -313,7 +398,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
   <header class="hero">
     <div class="stk" data-in style="--d:380ms" id="stk"><button class="stk-in" id="stkBtn" aria-label="Ishika's portrait. Tap her to say hi"><span class="av" role="img" aria-label="Line drawing portrait of Ishika"><img class="ln" src="ex_base.png" alt="" width="662" height="662"><img class="pu pl" src="pL.png" alt=""><img class="pu pr" src="pR.png" alt=""><img class="ex" data-e="sleepy" src="ex_sleepy.png" alt="" width="662" height="662"><img class="ex" data-e="worried" src="ex_worried.png" alt="" width="662" height="662"><img class="ex" data-e="surprised" src="ex_surprised.png" alt="" width="662" height="662"><img class="ex" data-e="blush" src="ex_blush.png" alt="" width="662" height="662"><img class="ex" data-e="wink" src="ex_wink.png" alt="" width="662" height="662"><img class="ex" data-e="smile" src="ex_smile.png" alt="" width="662" height="662"><img class="ex" data-e="angry" src="ex_angry.png" alt="" width="662" height="662"><img class="ex" data-e="cry" src="ex_cry.png" alt="" width="662" height="662"><img class="ex" data-e="smirk" src="ex_smirk.png" alt="" width="662" height="662"></span></button><div class="bub" id="bub" hidden><span id="bubTxt"></span></div><span class="zzz" aria-hidden="true"><b>z</b><b>z</b><b>Z</b></span></div>
     <h1 data-in style="--d:0ms">Hi, I'm Ishika.</h1>
-    <p class="intro" data-in style="--d:90ms">Final-year computer engineering student in Pune, focused on backend development. <span>I've built multi-tenant platforms, sped up slow queries, and put guardrails around AI agents. I'm looking for a backend internship for 2027.</span></p>
+    <p class="intro" data-in style="--d:90ms">Final-year computer engineering student in Pune, focused on backend development. <span>I've built multi-tenant platforms, sped up slow queries, and put guardrails around AI agents. I'm open to internships, full-time roles and other opportunities in backend engineering.</span></p>
     <p class="log mono" data-in style="--d:170ms" title="Illustrative requests"><i></i><span id="logTxt"><b>GET</b> /api/posts?client=3 · 200 · 34ms</span></p>
     <h2 class="tease" style="font-family:var(--sans);font-size:clamp(26px,5vw,34px);color:var(--ink);letter-spacing:-0.035em;margin:34px 0 0;font-weight:600" data-in><span style="--d:250ms">I like building backends that hold up in real use.</span></h2>
     <div class="btns" data-in style="--d:320ms">
@@ -334,21 +419,24 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
           <a class="out" href="https://socialpost.tech" rel="noopener" aria-label="Open socialpost.tech">↗</a>
         </div>
         <div class="more"><div><div class="in">
+          <a class="dive" href="project-socialpost.html">Read the full walkthrough <span aria-hidden="true">&rarr;</span></a>
           <div class="guide" data-g="social"></div>
           <ul>
-            <li>3 client workspaces, 35 connected accounts, 139 REST endpoints and 5 roles.</li>
+            <li>3 client workspaces, 35 connected accounts, 157 API endpoints and 5 roles.</li>
             <li>An MCP server with 11 tools (8 read-only, 3 that write drafts). OAuth 2.1 with PKCE, role-capped scopes, audit logging, and publishing stays human-only.</li>
-            <li>Scheduled publishing with retries, exponential backoff, circuit breakers and Redis Lua locks so a post never goes out twice.</li>
+            <li>Scheduled publishing where each job is claimed by one worker, circuit breakers stop calling a failing platform, and unclear outcomes go to a human, so a post never goes out twice.</li>
             <li>A 5-job GitHub Actions pipeline with migration checks, restore-verified backups, health checks and automatic rollback.</li>
           </ul>
-          <div class="tags"><span>Java 21</span><span>Spring Boot</span><span>React</span><span>PostgreSQL</span><span>Redis</span><span>Keycloak</span><span>Docker</span><span>MCP</span><span>OpenAI API</span></div>
+          <div class="tags"><span>Java 17</span><span>Spring Boot</span><span>React</span><span>PostgreSQL</span><span>Redis</span><span>Docker</span><span>MCP</span><span>OpenAI API</span></div>
         </div></div></div>
       </li>
       <li class="item">
         <div class="head">
           <button class="tog" aria-expanded="false"><span class="pl" aria-hidden="true">+</span><span><span class="nm">Election voter platform</span><span class="ds">Search and data APIs for a campaign platform with 2.5M+ records.</span></span></button>
+          <a class="out" href="https://github.com/Ishika1435/voter-data-platform-showcase" rel="noopener" aria-label="Open the architecture write-up on GitHub">↗</a>
         </div>
         <div class="more"><div><div class="in">
+          <a class="dive" href="project-voter-platform.html">Read the full walkthrough <span aria-hidden="true">&rarr;</span></a>
           <div class="guide" data-g="voters"></div>
           <ul>
             <li>Search dropped from 1 to 2 minutes to a few seconds, using indexing, pagination, connection pooling and dynamic SQL filtering.</li>
@@ -370,6 +458,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
           <a class="out" href="https://github.com/Ishika1435/live-people-counter" rel="noopener" aria-label="Open the GitHub repo">↗</a>
         </div>
         <div class="more"><div><div class="in">
+          <a class="dive" href="project-people-counter.html">Read the full walkthrough <span aria-hidden="true">&rarr;</span></a>
           <div class="guide" data-g="counter"></div>
           <ul>
             <li>A multiprocessing pipeline where camera workers share one YOLOv5 inference process through a queue, and detection runs only on a region of interest.</li>
@@ -380,46 +469,47 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
         </div></div></div>
       </li>
     </ul>
-    <div class="small">
-      <p class="lbl">And a few smaller ones</p>
-      <div class="sm"><b>AgriGenie</b><span>Farmer-focused prototype. Runner-up at SheInspires.</span></div>
-      <div class="sm"><b>CharityChain</b><span>Blockchain charity with verifiable donations.</span></div>
-      <div class="sm"><b>PixelSleuth</b><span>Digital forensics tool for images.</span></div>
-      <div class="sm"><b>LibraTrack</b><span>Library management app.</span></div>
-      <div class="sm"><b>Delivery Delay Predictor</b><span>Machine learning model for late deliveries.</span></div>
-    </div>
   </section>
 
   <section class="sec" id="about">
     <h2>About</h2>
-    <p class="big" id="big">I like the parts of a product users never see: the data model, the permissions, the job that retries at 3 a.m. so nobody has to. I'm at Bharati Vidyapeeth's College of Engineering for Women in Pune, graduating in 2027, and I coordinate the college's placement cell.</p>
+    <p class="big" id="big">I build the parts of a product that keep working when nobody's watching.</p>
+    <p class="ab">I'm a final-year computer engineering student in Pune, graduating in 2027. At Quickly Design I build backend services, including the search and security layers of a voter platform that ran through active election cycles.</p>
+    <ul class="also" aria-label="Outside the code">
+      <li><b>Reading, journaling, dancing &amp; doodling</b><span>Now reading 1984</span></li>
+    </ul>
+    <a class="dive" href="more.html">More about how I work <span aria-hidden="true">&rarr;</span></a>
     <div class="stats">
       <div class="stat"><b data-count="9.66" data-dec="2">9.66</b><span>CGPA out of 10</span></div>
       <div class="stat"><b data-count="2.5" data-dec="1" data-suffix="M+">2.5M+</b><span>records searched</span></div>
-      <div class="stat"><b data-count="1600" data-suffix="+">1,600+</b><span>tests written</span></div>
+      <div class="stat"><b data-count="1700" data-suffix="+">1,700+</b><span>backend tests written</span></div>
       <div class="stat"><b data-count="35">35</b><span>accounts connected</span></div>
     </div>
   </section>
 
   <section class="sec" id="record">
-    <h2>Experience</h2>
-    <div class="rows">
+    <div class="hrow"><h2>Experience</h2><button class="xall" id="xall" type="button">Expand all</button></div>
+    <div class="rgs">
+      <p class="grp first">Work</p>
+      <div class="rows">
       <div class="row open">
-        <button aria-expanded="true"><span class="tile inv">Q</span><span class="t">Software Engineering Intern<small>Quickly Design · Pune</small></span><span class="d">Nov 2025 to now</span></button>
+        <button aria-expanded="true"><span class="tile inv">Q</span><span class="t">Software Engineering Intern<small>Quickly Design · Pune</small></span><span class="d">Nov 2025 to Nov 2026</span></button>
         <div class="more"><div><div class="in"><ul>
           <li>Built Flask services, PostgreSQL schemas and search APIs for the voter platform.</li>
           <li>Implemented OTP verification, RBAC, CAPTCHA, Redis-backed sessions, CSRF protection and rate limiting.</li>
           <li>Deployed on AWS EC2 with Nginx and Gunicorn during active election cycles.</li>
         </ul></div></div></div>
       </div>
-      <div class="row">
-        <button aria-expanded="false"><span class="tile">T</span><span class="t">Coordinator, Training and Placement Cell<small>BVCOEW</small></span><span class="d">Ongoing</span></button>
-        <div class="more"><div><div class="in"><ul><li>Coordinated placement drives and company sessions.</li></ul></div></div></div>
       </div>
+      <p class="grp">Education</p>
+      <div class="rows">
       <div class="row">
-        <button aria-expanded="false"><span class="tile">A</span><span class="t">Vice President, Art Circle<small>BVCOEW</small></span><span class="d">Ongoing</span></button>
-        <div class="more"><div><div class="in"><ul><li>Coordinated first-year induction and the cultural fest.</li></ul></div></div></div>
+        <button aria-expanded="false"><span class="tile inv">B</span><span class="t">B.E. Computer Engineering<small>BVCOEW · Pune</small></span><span class="d">2023 to May 2027</span></button>
+        <div class="more"><div><div class="in"><ul><li>CGPA 9.66 out of 10.0, and second topper in second year.</li></ul></div></div></div>
       </div>
+      </div>
+      <p class="grp">Recognition</p>
+      <div class="rows">
       <div class="row">
         <button aria-expanded="false"><span class="tile inv">H</span><span class="t">Hackathons and awards<small>SEED · GoDaddy · SheInspires</small></span><span class="d">Awards</span></button>
         <div class="more"><div><div class="in"><ul>
@@ -436,9 +526,17 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
           <li>McKinsey Forward Learner Program. AWS Cloud Practitioner Essentials in progress.</li>
         </ul></div></div></div>
       </div>
+      </div>
+      <p class="grp">Leadership</p>
+      <div class="rows">
       <div class="row">
-        <button aria-expanded="false"><span class="tile inv">B</span><span class="t">B.E. Computer Engineering<small>BVCOEW · Pune</small></span><span class="d">2023 to May 2027</span></button>
-        <div class="more"><div><div class="in"><ul><li>CGPA 9.66 out of 10.0, and second topper in second year.</li></ul></div></div></div>
+        <button aria-expanded="false"><span class="tile">T</span><span class="t">Coordinator, Training and Placement Cell<small>BVCOEW</small></span><span class="d">Second year</span></button>
+        <div class="more"><div><div class="in"><ul><li>Coordinated placement drives and company sessions.</li></ul></div></div></div>
+      </div>
+      <div class="row">
+        <button aria-expanded="false"><span class="tile">A</span><span class="t">Vice President, Art Circle<small>BVCOEW</small></span><span class="d">Second year</span></button>
+        <div class="more"><div><div class="in"><ul><li>Coordinated first-year induction and the cultural fest.</li></ul></div></div></div>
+      </div>
       </div>
     </div>
   </section>
@@ -447,48 +545,17 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     <h2>Toolbox</h2>
     <div class="hint"><span>Drag them around, or throw them.</span><span class="acts"><button id="tidy">Tidy up</button><button id="scatter">Scatter</button></span></div>
     <div class="board" id="board" aria-label="Draggable skills">
-      <span class="chip inv">Python</span><span class="chip">Java 21</span><span class="chip">SQL</span><span class="chip">JavaScript</span>
-      <span class="chip">Flask</span><span class="chip inv">Spring Boot</span><span class="chip">REST APIs</span><span class="chip">PostgreSQL</span>
-      <span class="chip inv">Redis</span><span class="chip">Query optimization</span><span class="chip">Keycloak</span><span class="chip">OAuth 2.1 and PKCE</span>
-      <span class="chip">OpenAI API</span><span class="chip inv">MCP</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span>
-      <span class="chip">AWS EC2</span><span class="chip">Nginx</span><span class="chip inv">Linux</span><span class="chip">JUnit</span>
-      <span class="chip">DSA</span><span class="chip">DBMS</span><span class="chip">OOP</span>
-    </div>
-  </section>
-
-  <section class="sec" id="journal">
-    <h2>Off the clock</h2>
-    <p class="off-intro">I read, and I journal. Here's a page from the notebook, and a bookmark if you'd like to leave one for me.</p>
-    <div class="off">
-      <div class="nb" id="nb">
-        <span class="nb-spiral" aria-hidden="true"></span>
-        <div class="sheet" id="sheet" aria-live="polite">
-          <div class="txt" id="txt">
-            <h3 class="nb-h">things i keep re-learning<svg class="sq" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C 30 1, 50 9, 80 5 S 140 2, 170 6 S 205 8, 218 4"/></svg></h3>
-            <p>1. a retry with no lock is just a double-post waiting to happen.</p>
-            <p>2. an index beats a bigger server.</p>
-            <p>3. let the AI draft. keep a human on the publish button.</p>
-            <p>4. write the test first. future me always says thanks.</p>
-          </div>
-        </div>
-        <div class="nb-foot"><button type="button" id="nbPrev" disabled>&larr; back</button><span id="nbPg">page 1 / 3</span><button type="button" id="nbNext">turn page &rarr;</button></div>
-      </div>
-      <form class="bm" id="bm" autocomplete="off">
-        <h3>leave a bookmark</h3>
-        <p class="bm-s">a note, a book to read, or just hi.</p>
-        <label class="sr" for="bmText">Your note</label>
-        <textarea id="bmText" rows="5" maxlength="600" placeholder="dear ishika,"></textarea>
-        <label class="sr" for="bmName">Your name, optional</label>
-        <input id="bmName" type="text" maxlength="60" placeholder="your name (optional)">
-        <button class="btn solid" type="submit">Tuck it in &rarr;</button>
-        <span class="bm-n">opens your email app with the note filled in</span>
-      </form>
+      <span class="chip inv" data-g="lang">Python</span><span class="chip inv" data-g="lang">Java 17</span><span class="chip" data-g="lang">SQL</span><span class="chip" data-g="lang">JavaScript</span><span class="chip" data-g="lang">React</span>
+      <span class="chip inv" data-g="back">Spring Boot</span><span class="chip" data-g="back">Flask</span><span class="chip" data-g="back">REST APIs</span><span class="chip" data-g="back">OAuth 2.1 and PKCE</span><span class="chip" data-g="back">Rate limiting</span><span class="chip" data-g="back">Circuit breakers</span>
+      <span class="chip inv" data-g="data">PostgreSQL</span><span class="chip inv" data-g="data">Redis</span><span class="chip" data-g="data">Query optimization</span><span class="chip" data-g="data">Flyway</span><span class="chip inv" data-g="data">MCP</span><span class="chip" data-g="data">OpenAI API</span>
+      <span class="chip" data-g="ops">Docker</span><span class="chip" data-g="ops">Git</span><span class="chip" data-g="ops">GitHub Actions</span><span class="chip" data-g="ops">CI/CD</span><span class="chip" data-g="ops">AWS EC2</span><span class="chip" data-g="ops">Nginx</span><span class="chip" data-g="ops">Linux</span>
+      <span class="chip" data-g="fund">JUnit</span><span class="chip" data-g="fund">DSA</span><span class="chip" data-g="fund">DBMS</span><span class="chip" data-g="fund">OOP</span>
     </div>
   </section>
 
   <section class="sec hi" id="hello">
     <h2>Say hi</h2>
-    <p class="t">Hiring a backend intern, or building something that needs a careful backend?</p>
+    <p class="t">Hiring for a backend role, or building something that needs a careful backend?</p>
     <p class="s">I'd like to hear about it. Email is fastest.</p>
     <div class="ll">
       <button id="mail" data-copy="ishikat1403@gmail.com"><span style="font:500 16px var(--sans);color:var(--ink)">ishikat1403@gmail.com</span><span id="mailHint">Click to copy</span></button>
@@ -496,11 +563,22 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
       <a href="https://www.linkedin.com/in/ishikathakur1" rel="noopener">LinkedIn <span>↗</span></a>
       <a href="https://github.com/Ishika1435" rel="noopener">GitHub <span>↗</span></a>
       <a href="https://socialpost.tech" rel="noopener">SocialPost <span>↗</span></a>
+      <a href="more.html">More about me <span>→</span></a>
     </div>
-    <footer>
-      <span>© 2026 Ishika Thakur · Pune, <span id="clock">IST</span></span>
-      <span><kbd>⌘K</kbd> or <kbd>Ctrl K</kbd> to jump around</span>
-    </footer>
+    <div class="hunt" id="hunt"><div class="stage" id="stage">
+      <div class="fstk" id="fstk"><button class="fbtn" id="fbtn" aria-label="Ishika. Tap her for a status code"><span class="fav" id="fav" role="img" aria-label="Line drawing of Ishika"><img class="ln" src="ex_base.png" alt="" width="662" height="662" loading="lazy"><img class="pu pl" src="pL.png" alt=""><img class="pu pr" src="pR.png" alt=""><img class="ex" data-e="sleepy" src="ex_sleepy.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="worried" src="ex_worried.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="surprised" src="ex_surprised.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="blush" src="ex_blush.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="wink" src="ex_wink.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="smile" src="ex_smile.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="angry" src="ex_angry.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="cry" src="ex_cry.png" alt="" width="662" height="662" loading="lazy"><img class="ex" data-e="smirk" src="ex_smirk.png" alt="" width="662" height="662" loading="lazy"></span></button></div>
+      <div class="fsay">
+        <span class="fcode" id="fcode" aria-live="polite"><b id="fnum">200</b><span id="ftxt">OK</span></span>
+        <p class="fline" id="fline">You made it to the bottom.</p>
+        <div class="album" id="album" aria-label="Sticker collection"><span class="sk" data-k="sleepy"><span>?</span><img src="ex_sleepy.png" alt=""></span><span class="sk" data-k="worried"><span>?</span><img src="ex_worried.png" alt=""></span><span class="sk" data-k="surprised"><span>?</span><img src="ex_surprised.png" alt=""></span><span class="sk" data-k="blush"><span>?</span><img src="ex_blush.png" alt=""></span><span class="sk" data-k="wink"><span>?</span><img src="ex_wink.png" alt=""></span><span class="sk" data-k="smile"><span>?</span><img src="ex_smile.png" alt=""></span><span class="sk" data-k="angry"><span>?</span><img src="ex_angry.png" alt=""></span><span class="sk" data-k="cry"><span>?</span><img src="ex_cry.png" alt=""></span><span class="sk" data-k="smirk"><span>?</span><img src="ex_smirk.png" alt=""></span><button type="button" class="sk bonus" id="skb" aria-label="A secret sticker. Tap for a hint"><span>?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6" r="2.4"/><path d="M12 8.5v12M7 11L3.5 9M7 15l-4 .5M7.5 19l-3 2.5M17 11l3.5-2M17 15l4 .5M16.5 19l3 2.5M10.5 4L8.5 1.5M13.5 4l2-2.5"/></svg></button><span class="acount" id="acount">0 / 9 stickers</span></div>
+      </div>
+    </div>
+    <div class="fbar">
+      <span class="now"><i></i><span>Pune · <span id="clock">IST</span><span id="readNow"></span></span></span>
+      <span>© 2026 Ishika Thakur</span>
+      <button class="undo" id="undo" type="button" aria-label="Back to top"><kbd>Ctrl</kbd><kbd>Z</kbd> take me back up</button>
+    </div>
+    <button class="bug" id="bug" type="button" hidden aria-label="A bug. Click to squash it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6" r="2.4"/><path d="M12 8.5v12M7 11L3.5 9M7 15l-4 .5M7.5 19l-3 2.5M17 11l3.5-2M17 15l4 .5M16.5 19l3 2.5M10.5 4L8.5 1.5M13.5 4l2-2.5"/></svg></button></div>
   </section>
 </main>
 
@@ -595,18 +673,18 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
   (function () {
     var data = {
       social: [
-        ["wink", "tl;dr: agencies juggle lots of clients' social accounts. this is one place to plan and schedule all their posts."],
+        ["smile", "tl;dr: agencies juggle lots of clients' social accounts. this is one place to plan and schedule all their posts."],
         ["smirk", "the fun part: an AI assistant can read data and write drafts, but it can never publish. a human always presses the button."],
-        ["surprised", "and a post never goes out twice, even when a retry kicks in. Redis locks make sure of it."],
-        ["wink", "1,600+ tests, plus a pipeline that rolls itself back if a deploy goes wrong."]
+        ["surprised", "and a post never goes out twice. each job is claimed by one worker, and anything unclear goes to a human."],
+        ["blush", "1,700+ backend tests, plus a pipeline that rolls itself back if a deploy goes wrong."]
       ],
       voters: [
         ["surprised", "tl;dr: searching 2.5M+ voter records took 1 to 2 minutes. now it takes a few seconds."],
         ["smirk", "how: indexes, pagination, connection pooling, and building the SQL filters dynamically."],
-        ["wink", "and the serious stuff: OTP, roles, CAPTCHA, rate limiting. it ran during live election cycles."]
+        ["smile", "and the serious stuff: OTP, roles, CAPTCHA, rate limiting. it ran during live election cycles."]
       ],
       counter: [
-        ["wink", "tl;dr: count people across several cameras without counting the same person twice."],
+        ["smile", "tl;dr: count people across several cameras without counting the same person twice."],
         ["smirk", "the cameras share one detection model through a queue, instead of each running its own."],
         ["surprised", "two trackers: DeepSORT when it's crowded, a lighter one when it's sparse."]
       ]
@@ -636,6 +714,121 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
       pu.forEach(function (p) { p.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)"; });
     }
     document.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; if (!pend) { pend = true; requestAnimationFrame(upd); } }, { passive: true });
+  })();
+
+
+  /* footer: she answers in status codes, you collect stickers, and there is a bug to catch */
+  (function () {
+    var READING = "1984 by George Orwell";
+    if (READING) $("#readNow").textContent = " · reading " + READING;
+    var stage = $("#stage"), fav = $("#fav"), fbtn = $("#fbtn"), exs = $$("#fav .ex"), fnum = $("#fnum"), ftxt = $("#ftxt"), fline = $("#fline"), fcode = $("#fcode"), acount = $("#acount"), bug = $("#bug");
+    var codes = {
+      smile:     ["200", "OK", "Thanks for scrolling all the way down."],
+      sleepy:    ["408", "Request Timeout", "You took so long that I dozed off."],
+      worried:   ["503", "Service Unavailable", "Someone deployed on a Friday, didn't they?"],
+      surprised: ["404", "Not Found", "I was sure that link was here a second ago."],
+      blush:     ["201", "Created", "A new friend, created. Compliment accepted."],
+      wink:      ["302", "Found", 'You found me. Now go <a href="Ishika_Thakur_Resume.pdf" target="_blank" rel="noopener">find my resume</a>.'],
+      angry:     ["429", "Too Many Requests", "Rate limit reached. Please slow down."],
+      cry:       ["500", "Internal Server Error", "Not my fault, I swear. Probably."],
+      smirk:     ["418", "I'm a teapot", "Short and stout. But honestly, I'd rather have chai."]
+    };
+    var order = ["smile", "sleepy", "worried", "surprised", "blush", "wink", "angry", "cry", "smirk"];
+    var got = {}, bonus = false, last = "smile", times = [], offT = 0, started = false;
+    try { localStorage.removeItem("ishika-stickers"); localStorage.removeItem("ishika-bug"); } catch (z) {}
+    function save() {}
+    function count() { return order.filter(function (k) { return got[k]; }).length; }
+    function paint(newKey) {
+      $$("#album .sk[data-k]").forEach(function (s) { var k = s.getAttribute("data-k"); s.classList.toggle("got", !!got[k]); if (got[k]) s.title = codes[k][0] + " " + codes[k][1]; if (k === newKey) { s.classList.remove("new"); void s.offsetWidth; s.classList.add("new"); } });
+      $("#skb").classList.toggle("got", bonus); $("#skb").classList.toggle("show", count() === 9 && !bonus);
+      var n = count(); acount.textContent = n + " / 9 stickers" + (bonus ? " + 1 secret" : "") + (n === 9 ? " · full set" : "");
+    }
+    function face(name) { exs.forEach(function (e) { e.classList.toggle("on", e.getAttribute("data-e") === name); }); fav.classList.toggle("is-ex", !!name); }
+    function showCode(k, extra) {
+      var c = codes[k]; last = k; face(k);
+      fnum.textContent = c[0]; ftxt.textContent = c[1]; fline.innerHTML = extra || c[2];
+      fcode.classList.remove("pop"); void fcode.offsetWidth; fcode.classList.add("pop");
+      var isNew = !got[k]; got[k] = 1; save(); paint(isNew ? k : null);
+      clearTimeout(offT); offT = setTimeout(function () { face(null); }, 5200);
+    }
+    function next() {
+      var now = Date.now(); times = times.filter(function (t) { return now - t < 1500; }); times.push(now);
+      if (times.length >= 4) { times = []; showCode("angry"); return; }
+      var left = order.filter(function (k) { return !got[k] && k !== last; });
+      var pool = left.length ? left : order.filter(function (k) { return k !== last && k !== "angry"; });
+      var k = pool[Math.floor(Math.random() * pool.length)];
+      var completes = count() === 8 && !got[k] && !bonus;
+      showCode(k, null);
+      if (completes) setTimeout(function () { if (!live) startBug(); }, 2600);
+    }
+    fbtn.addEventListener("click", function () { if (live) return; started = true; next(); });
+    $("#skb").addEventListener("click", function () { if (!bonus && !live) { started = true; startBug(); } });
+    paint(null);
+
+    /* she says 200 OK the first time you reach the bottom */
+    if ("IntersectionObserver" in window) {
+      var fo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fo.disconnect(); if (!started) setTimeout(function () { if (!started) showCode("smile"); }, 500); } }, { threshold: 0.6 });
+      fo.observe(stage);
+    }
+
+    /* eyes follow the pointer here too */
+    if (!reduce) {
+      var pu = $$("#fav .pu"), px = 0, py = 0, pend = false;
+      var upd = function () {
+        pend = false; var r = fav.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.46, dx = px - cx, dy = py - cy, d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 260), m = r.width * 0.0175;
+        var ux = dx / d, uy = dy / d, tx = ux * m * k, ty = uy * k * (uy > 0 ? m * 0.8 : m * 0.4);
+        pu.forEach(function (p) { p.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)"; });
+      };
+      document.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; if (!pend) { pend = true; requestAnimationFrame(upd); } }, { passive: true });
+    }
+
+    /* Ctrl+Z, take me back up */
+    function top() { scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
+    $("#undo").addEventListener("click", top);
+    document.addEventListener("keydown", function (e) {
+      var t = e.target && e.target.tagName; if (t === "INPUT" || t === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z") && scrollY > 300) { e.preventDefault(); top(); toast("Undo. Back at the top."); }
+    });
+
+    /* the challenge: once the set is full a bug appears inside the footer. Squash it three times. */
+    var hunt = $("#hunt"), hp = 0, bx = 0, by = 0, wanderT = 0, endT = 0, live = false, seq = [], konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+    function place(fast) {
+      var w = hunt.clientWidth - 50, h = hunt.clientHeight - 50;
+      bx = Math.random() * Math.max(0, w); by = Math.random() * Math.max(0, h);
+      bug.style.transitionDuration = (fast || reduce) ? "0s" : ""; bug.style.transform = "translate(" + bx.toFixed(0) + "px," + by.toFixed(0) + "px)";
+    }
+    function wander() { place(false); wanderT = setTimeout(wander, reduce ? 1200 : 800); }
+    function stopBug() { live = false; clearTimeout(wanderT); clearTimeout(endT); bug.hidden = true; document.body.classList.remove("hunting"); }
+    function startBug() {
+      if (live || bonus) return; live = true; hp = 3; bug.classList.remove("hit"); bug.hidden = false; place(true);
+      document.body.classList.add("hunting");
+      var r = hunt.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) scrollTo({ top: scrollY + r.bottom - innerHeight + 24, behavior: reduce ? "auto" : "smooth" });
+      fbtn.classList.remove("jump"); void fbtn.offsetWidth; fbtn.classList.add("jump");
+      face("surprised"); fnum.textContent = "500"; ftxt.textContent = "A bug has appeared"; fline.textContent = "Oh no, a bug! Challenge: squash it three times before it escapes.";
+      clearTimeout(offT); wanderT = setTimeout(wander, 700);
+      endT = setTimeout(function () {
+        stopBug(); face("worried"); fnum.textContent = "503"; ftxt.textContent = "It escaped"; fline.textContent = "It got away and it's in production now. Tap the ? sticker to try again.";
+        offT = setTimeout(function () { face(null); }, 6000);
+      }, 15000);
+    }
+    function squash(e) {
+      e.preventDefault(); e.stopPropagation(); if (!live) return;
+      hp--; bug.classList.add("hit"); setTimeout(function () { bug.classList.remove("hit"); }, 160);
+      if (hp > 0) { toast(hp === 2 ? "Hit! Two more." : "One more!"); clearTimeout(wanderT); wanderT = setTimeout(wander, 120); return; }
+      stopBug(); bonus = true; save(); paint(null); face("smile");
+      fnum.textContent = "200"; ftxt.textContent = "Bug fixed"; fline.textContent = "Squashed and merged to main. Secret sticker unlocked!";
+      fbtn.classList.remove("jump"); void fbtn.offsetWidth; fbtn.classList.add("jump");
+      clearTimeout(offT); offT = setTimeout(function () { face(null); }, 6500);
+    }
+    bug.addEventListener("pointerdown", squash);
+    bug.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
+    document.addEventListener("keydown", function (e) {
+      var t = e.target && e.target.tagName; if (t === "INPUT" || t === "TEXTAREA") return;
+      seq.push(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (seq.length > 10) seq.shift();
+      if (seq.join() === konami.join()) { seq = []; startBug(); }
+    });
+    try { console.log("%cpsst: try up, up, down, down, left, right, left, right, b, a", "font:12px monospace"); } catch (z) {}
   })();
 
   /* clock */
@@ -711,6 +904,16 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     });
   });
 
+  /* expand or collapse every experience row */
+  (function () {
+    var xa = $("#xall"); if (!xa) return; var rows = $$("#record .row"), all = false;
+    xa.addEventListener("click", function () {
+      all = !all;
+      rows.forEach(function (r) { r.classList.toggle("open", all); r.querySelector("button").setAttribute("aria-expanded", String(all)); });
+      xa.textContent = all ? "Collapse all" : "Expand all";
+    });
+  })();
+
   /* search race */
   var race = $("#race");
   function run() { race.classList.remove("run"); void race.offsetWidth; race.classList.add("run"); }
@@ -731,12 +934,13 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
   }
   function glide(fn) { board.classList.add("tidy"); fn(); setTimeout(function () { board.classList.remove("tidy"); }, 700); }
   function tidy() {
-    var pw = board.clientWidth, x = 12, y = 12, rowH = 0;
+    var pw = board.clientWidth, x = 12, y = 12, rowH = 0, pg = null;
     chips.forEach(function (el, i) {
-      var s = S[i], w = el.offsetWidth, h = el.offsetHeight; s.w = w; s.h = h; s.vx = s.vy = 0;
-      if (x + w > pw - 12) { x = 12; y += rowH + 10; rowH = 0; }
-      s.x = x; s.y = y; s.rot = 0; x += w + 10; rowH = Math.max(rowH, h); place(i);
+      var s = S[i], w = el.offsetWidth, h = el.offsetHeight, g = el.getAttribute("data-g"); s.w = w; s.h = h; s.vx = s.vy = 0;
+      if ((pg && g !== pg && x > 12) || x + w > pw - 12) { x = 12; y += rowH + 10; rowH = 0; }
+      pg = g; s.x = x; s.y = y; s.rot = 0; x += w + 10; rowH = Math.max(rowH, h); place(i);
     });
+    board.style.height = Math.max(340, y + rowH + 16) + "px";
   }
   function loop() {
     var pw = board.clientWidth, ph = board.clientHeight, moving = false;
@@ -753,7 +957,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
   chips.forEach(function (el, i) {
     var ox = 0, oy = 0, px = 0, py = 0;
     el.addEventListener("pointerdown", function (e) {
-      var s = S[i], r = board.getBoundingClientRect(); s.drag = true; s.vx = s.vy = 0;
+      touched = true; var s = S[i], r = board.getBoundingClientRect(); s.drag = true; s.vx = s.vy = 0;
       ox = e.clientX - r.left - s.x; oy = e.clientY - r.top - s.y; px = e.clientX; py = e.clientY;
       el.style.zIndex = ++topZ; try { el.setPointerCapture(e.pointerId); } catch (x) {}
     });
@@ -765,11 +969,12 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     function drop() { var s = S[i]; if (!s.drag) return; s.drag = false; if (reduce) { s.vx = s.vy = 0; } else if (!raf) raf = requestAnimationFrame(loop); }
     el.addEventListener("pointerup", drop); el.addEventListener("pointercancel", drop);
   });
-  scatter(true);
+  var touched = false;
+  scatter(true); tidy();
   $("#tidy").addEventListener("click", function () { glide(tidy); });
-  $("#scatter").addEventListener("click", function () { glide(function () { scatter(false); }); });
+  $("#scatter").addEventListener("click", function () { touched = true; glide(function () { scatter(false); }); });
   window.addEventListener("resize", function () { var pw = board.clientWidth, ph = board.clientHeight; chips.forEach(function (el, i) { var s = S[i]; s.x = clamp(s.x, 0, pw - s.w); s.y = clamp(s.y, 0, ph - s.h); place(i); }); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { scatter(true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!touched) { scatter(true); tidy(); } });
 
   /* copy email */
   function copyMail() {
@@ -778,54 +983,6 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     try { navigator.clipboard.writeText(addr).then(ok, function () { toast("Select the address and copy it"); }); } catch (e) { toast("Select the address and copy it"); }
   }
   $("#mail").addEventListener("click", copyMail); $("#copyBtn").addEventListener("click", copyMail);
-
-  /* journal page + bookmark */
-  (function () {
-    var nb = $("#nb"), sheet = $("#sheet"), txt = $("#txt"); if (!nb) return;
-    var pages = [
-      { t: "things i keep re-learning", l: ["1. a retry with no lock is just a double-post waiting to happen.", "2. an index beats a bigger server.", "3. let the AI draft. keep a human on the publish button.", "4. write the test first. future me always says thanks."] },
-      { t: "right now", l: ["building: SocialPost, a multi-tenant scheduler for social posts.", "learning: AWS Cloud Practitioner Essentials.", "graduating: May 2027.", "looking for: a backend internship."] },
-      { t: "note to self", l: ["ship it, then make it better.", "small things, done carefully, add up.", "drink water.", "- i."] }
-    ];
-    var cur = 0, token = 0, typed = {}, prev = $("#nbPrev"), next = $("#nbNext"), pg = $("#nbPg");
-    var SQ = '<svg class="sq" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C 30 1, 50 9, 80 5 S 140 2, 170 6 S 205 8, 218 4"/></svg>';
-    function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-    function chrome() { pg.textContent = "page " + (cur + 1) + " / " + pages.length; prev.disabled = cur === 0; next.innerHTML = cur === pages.length - 1 ? "start over &#8634;" : "turn page &rarr;"; }
-    function build(i, instant) {
-      var my = ++token, p = pages[i]; txt.innerHTML = '<h3 class="nb-h">' + esc(p.t) + SQ + "</h3>";
-      nb.classList.remove("draw"); void nb.offsetWidth; nb.classList.add("draw");
-      var els = p.l.map(function (l) { var e = document.createElement("p"); txt.appendChild(e); return e; });
-      if (instant || reduce) { els.forEach(function (e, k) { e.textContent = p.l[k]; }); typed[i] = true; return; }
-      var li = 0, ci = 0;
-      (function tick() {
-        if (my !== token) return;
-        if (li >= els.length) { els.forEach(function (e) { e.classList.remove("cur"); }); typed[i] = true; return; }
-        var e = els[li], full = p.l[li]; els.forEach(function (x) { x.classList.remove("cur"); }); e.classList.add("cur");
-        if (ci < full.length) { ci++; e.textContent = full.slice(0, ci); setTimeout(tick, 20 + Math.random() * 22); }
-        else { li++; ci = 0; setTimeout(tick, 260); }
-      })();
-    }
-    function go(i, instant) {
-      cur = i; chrome(); sheet.classList.remove("turn"); void sheet.offsetWidth; sheet.classList.add("turn"); build(i, instant || typed[i]);
-    }
-    prev.addEventListener("click", function () { if (cur > 0) go(cur - 1); });
-    next.addEventListener("click", function () { go(cur === pages.length - 1 ? 0 : cur + 1); });
-    chrome();
-    if ("IntersectionObserver" in window && !reduce) {
-      var started = false, io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting && !started) { started = true; io2.disconnect(); build(0, false); } }, { threshold: 0.5 });
-      io2.observe(nb);
-    } else typed[0] = true;
-
-    var bm = $("#bm"), bt = $("#bmText"), bn = $("#bmName");
-    bm.addEventListener("submit", function (e) {
-      e.preventDefault(); var t = bt.value.trim();
-      if (!t) { bm.classList.remove("shake"); void bm.offsetWidth; bm.classList.add("shake"); toast("Write a little something first"); bt.focus(); return; }
-      var who = bn.value.trim(), body = t + (who ? "\n\n- " + who : "");
-      var a = document.createElement("a");
-      a.href = "mailto:ishikat1403@gmail.com?subject=" + encodeURIComponent("A bookmark for Ishika") + "&body=" + encodeURIComponent(body);
-      document.body.appendChild(a); a.click(); a.remove(); toast("Opening your email app");
-    });
-  })();
 
   /* command menu */
   var pal = $("#pal"), palIn = $("#palIn"), palList = $("#palList"), sel = 0, shown = [];
@@ -836,7 +993,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     { t: "Go to About", h: "section", f: function () { go("about"); } },
     { t: "Go to Experience", h: "section", f: function () { go("record"); } },
     { t: "Go to Toolbox", h: "section", f: function () { go("toolbox"); } },
-    { t: "Go to Journal", h: "section", f: function () { go("journal"); } },
+    { t: "More about me", h: "page", f: function () { location.href = "more.html"; } },
     { t: "Go to Contact", h: "section", f: function () { go("hello"); } },
     { t: "Copy email", h: "ishikat1403@gmail.com", f: copyMail },
     { t: "Open resume", h: "pdf", f: function () { ext("Ishika_Thakur_Resume.pdf"); } },
@@ -844,6 +1001,7 @@ kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom
     { t: "Open GitHub", h: "link", f: function () { ext("https://github.com/Ishika1435"); } },
     { t: "Open SocialPost", h: "link", f: function () { ext("https://socialpost.tech"); } },
     { t: "Tidy the toolbox", h: "action", f: function () { go("toolbox"); setTimeout(function () { glide(tidy); }, 500); } },
+    { t: "Back to top", h: "ctrl+z", f: function () { scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); } },
     { t: "Hire Ishika", h: "sudo", f: function () { go("hello"); toast("Permission granted. Good choice."); } }
   ];
   function renderPal() {

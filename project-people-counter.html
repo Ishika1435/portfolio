@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People counter, explained | Ishika Thakur</title>
+<meta name="description" content="A step-by-step walkthrough of a real-time multi-camera people counter: shared YOLOv5 inference, region of interest, tracking, line-crossing counts and SQLite logging.">
+<link rel="icon" href="ex_base.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#fcfcfb; --ink:#111110; --mute:#6b6b6a; --line:#dedede; --tint:#f3f3f2; --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace; color-scheme:light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+::selection { background:var(--ink); color:var(--paper); }
+a { color:inherit; text-decoration-color:var(--line); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:text-decoration-color .2s; }
+a:hover { text-decoration-color:var(--ink); }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:6px; }
+h1,h2,h3,p,ul,pre { margin:0; }
+.mono { font-family:var(--mono); }
+.prog { position:fixed; top:0; left:0; height:2px; width:0; background:var(--ink); z-index:60; }
+.col { width:min(760px, 100% - 40px); margin-inline:auto; position:relative; }
+
+/* bar */
+.bar { position:sticky; top:0; z-index:50; background:rgba(252,252,251,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.bar .col { display:flex; align-items:center; gap:14px; height:56px; }
+.logo { font-weight:700; font-size:20px; letter-spacing:-.04em; text-decoration:none; }
+.back { font:400 13px var(--mono); color:var(--mute); text-decoration:none; margin-right:auto; }
+.back:hover { color:var(--ink); }
+.stepchip { font:500 12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mute); white-space:nowrap; }
+
+/* hero */
+.hero { padding:56px 0 40px; }
+.lbl { font:500 13px var(--mono); color:var(--mute); letter-spacing:.02em; }
+.hero h1 { margin-top:14px; font-size:clamp(34px,7vw,54px); font-weight:650; letter-spacing:-.045em; line-height:1.04; }
+.hero .lead { margin-top:18px; font-size:19px; line-height:1.5; max-width:30em; }
+.hero .lead span { color:var(--mute); }
+.tags { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+.tags span { font:400 12.5px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; color:var(--mute); }
+.btns { margin-top:24px; display:flex; flex-wrap:wrap; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:500; padding:8px 16px; border-radius:10px; border:1px solid var(--ink); text-decoration:none; transition:background .2s,color .2s; }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid { background:var(--ink); color:var(--paper); } .btn.solid:hover { background:var(--paper); color:var(--ink); }
+.two { margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.two div { border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.two b { display:block; font:500 12px var(--mono); color:var(--mute); margin-bottom:4px; }
+.two p { font-size:15px; line-height:1.45; }
+
+/* steps */
+.st { position:relative; padding:78px 0 0; }
+.st::before { content:""; position:absolute; top:0; left:50%; width:100vw; transform:translateX(-50%); border-top:1px dashed var(--line); }
+.st .n { font:500 13px var(--mono); color:var(--mute); }
+.st h2 { margin-top:6px; font-size:clamp(26px,4.6vw,34px); font-weight:620; letter-spacing:-.035em; line-height:1.12; }
+.say { margin-top:22px; display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start; }
+.face { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--ink); overflow:hidden; position:relative; background:var(--paper); }
+.face img { position:absolute; width:190%; max-width:none; left:-45%; top:-30%; }
+.bubble { border:1.5px solid var(--ink); border-radius:6px 20px 20px 20px; padding:12px 18px; font-size:17px; line-height:1.55; position:relative; }
+.bubble p + p { margin-top:10px; }
+.bubble b { font-weight:600; }
+.fig { margin-top:26px; border:1px solid var(--line); border-radius:16px; padding:14px; background:var(--paper); }
+.fig svg { display:block; width:100%; height:auto; }
+.fig figcaption, .cap { margin-top:10px; font:400 12px var(--mono); color:var(--mute); }
+.tech { margin-top:20px; border-top:1px solid var(--line); }
+.tech summary { list-style:none; cursor:pointer; padding:14px 0; font:500 13px var(--mono); display:flex; justify-content:space-between; align-items:center; }
+.tech summary::-webkit-details-marker { display:none; }
+.tech summary::after { content:"+"; display:inline-grid; place-items:center; width:22px; height:22px; border:1px solid var(--line); border-radius:50%; transition:transform .3s, background .2s, color .2s; }
+.tech[open] summary::after { transform:rotate(45deg); background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.tech .in { padding:2px 0 8px; display:grid; gap:12px; }
+.tech ul { padding-left:0; list-style:none; display:grid; gap:8px; }
+.tech li { padding-left:20px; position:relative; font-size:15.5px; line-height:1.55; }
+.tech li::before { content:"–"; position:absolute; left:2px; color:var(--mute); }
+.tech code, .bubble code { font:400 13px var(--mono); background:var(--tint); border-radius:5px; padding:1px 6px; }
+pre { font:400 12.5px/1.6 var(--mono); background:var(--tint); border-radius:12px; padding:14px 16px; overflow-x:auto; }
+
+/* svg diagram styling */
+.d text { font:500 12px var(--mono); fill:var(--ink); }
+.d .sm { font-size:10.5px; fill:var(--mute); font-weight:400; }
+.d .w { fill:var(--paper); }
+.d .b { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; }
+.d .t { fill:var(--tint); stroke:var(--ink); stroke-width:1.2; }
+.d .k { fill:var(--ink); stroke:var(--ink); stroke-width:1.5; }
+.d .l { stroke:var(--ink); stroke-width:1.5; fill:none; }
+.d .g { stroke:var(--mute); stroke-width:1; fill:none; stroke-dasharray:4 4; }
+.d .dim { fill:var(--tint); stroke:none; }
+.d .flow { stroke-dasharray:5 5; animation:flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-20; } }
+.d .kt { fill:var(--paper); }
+
+/* controls */
+.ctl { margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font:400 13px var(--mono); }
+.ctl input[type=range] { flex:1 1 200px; accent-color:var(--ink); }
+.ctl button { border:1px solid var(--ink); border-radius:8px; padding:4px 12px; font:500 12.5px var(--mono); transition:background .2s,color .2s; }
+.ctl button:hover { background:var(--ink); color:var(--paper); }
+.read { font:500 13px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+.read.ok { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.cmp { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cmp div { border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:15px; line-height:1.5; }
+.cmp b { display:block; font:500 12px var(--mono); margin-bottom:4px; }
+
+.end { padding:90px 0 80px; }
+.end p { color:var(--mute); max-width:32em; margin-top:10px; }
+.rv { transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.rv.pre { opacity:0; transform:translateY(14px); }
+@media (max-width:600px) { .fig { overflow-x:auto; -webkit-overflow-scrolling:touch; } .fig svg.wide { min-width:600px; } .two, .cmp { grid-template-columns:1fr; } .say { grid-template-columns:38px minmax(0,1fr); gap:10px; } .face { width:38px; height:38px; } .bubble { font-size:16px; padding:10px 14px; } .st { padding-top:60px; } }
+@media (prefers-reduced-motion: reduce) { .d .flow { animation:none; } .rv { transition:none; } .d .mv { display:none; } html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar"><div class="col">
+  <a class="logo" href="index.html" aria-label="Home">i.</a>
+  <a class="back" href="index.html#work">&larr; all projects</a>
+  <span class="stepchip" id="chip">intro</span>
+</div></header>
+
+<main class="col">
+  <section class="hero">
+    <p class="lbl">Project deep dive</p>
+    <h1>Real-time multi-camera people counter</h1>
+    <p class="lead">Counts how many people walk through a door, on several CCTV cameras at once, and saves every entry so it can be reported later. <span>I'll walk you through how it works, one step at a time, in plain words first. Open "Show the technical detail" under any step if you want the engineering.</span></p>
+    <div class="tags"><span>Python</span><span>YOLOv5</span><span>DeepSORT</span><span>OpenCV</span><span>Flask</span><span>SQLite</span></div>
+    <div class="btns"><a class="btn solid" href="#s1">Start the walkthrough &darr;</a><a class="btn" href="https://github.com/Ishika1435/live-people-counter" rel="noopener" target="_blank">View the code &nearr;</a></div>
+    <div class="two">
+      <div><b>main branch</b><p>Follows people with <b style="display:inline;font:inherit;color:inherit">DeepSORT</b>, which handles crowds and people crossing paths.</p></div>
+      <div><b>iou-version branch</b><p>Follows people with a lighter tracker I wrote, based only on box overlap.</p></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="st" id="s1" data-name="1 of 10 · the problem">
+    <p class="n">01</p><h2>The problem: count people at a door</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>A building has a few doors, and every door has a camera. I wanted one simple number: <b>how many people came in through each door, and when?</b></p>
+      <p>Counting by eye doesn't scale, so I let the computer watch the video. It spots heads, follows each person, adds one when someone crosses a line, and saves the entry so a report can answer questions later.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 335" role="img" aria-label="Architecture: four camera processes send cropped frames through a queue to one inference process; results return through a shared dictionary; counts are batched into SQLite; Flask shows live video and reports.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <rect class="t" x="10" y="72" width="150" height="194" rx="12"/>
+      <text x="85" y="92" text-anchor="middle">4 camera processes</text>
+      <g><rect class="b" x="28" y="104" width="114" height="28" rx="6"/><text x="85" y="122" text-anchor="middle">Camera 1</text>
+         <rect class="b" x="28" y="138" width="114" height="28" rx="6"/><text x="85" y="156" text-anchor="middle">Camera 2</text>
+         <rect class="b" x="28" y="172" width="114" height="28" rx="6"/><text x="85" y="190" text-anchor="middle">Camera 3</text>
+         <rect class="b" x="28" y="206" width="114" height="28" rx="6"/><text x="85" y="224" text-anchor="middle">Camera 4</text></g>
+      <text class="sm" x="85" y="252" text-anchor="middle">crop · track · count</text>
+      <rect class="b" x="212" y="121" width="100" height="46" rx="8"/><text x="262" y="141" text-anchor="middle">frame queue</text><text class="sm" x="262" y="157" text-anchor="middle">max 20</text>
+      <rect class="k" x="364" y="92" width="150" height="104" rx="12"/><text class="kt" x="439" y="136" text-anchor="middle" style="fill:#fcfcfb">inference process</text><text x="439" y="154" text-anchor="middle" style="fill:#fcfcfb;font-size:10.5px">YOLOv5, loaded once</text>
+      <rect class="b" x="212" y="216" width="100" height="46" rx="8"/><text x="262" y="236" text-anchor="middle">results dict</text><text class="sm" x="262" y="252" text-anchor="middle">by camera id</text>
+      <path class="l" d="M160 144H212" marker-end="url(#ah)"/><path class="l" d="M312 144H364" marker-end="url(#ah)"/>
+      <path class="l" d="M439 196V239H312" marker-end="url(#ah)"/><path class="l" d="M212 239H160" marker-end="url(#ah)"/>
+      <rect class="b" x="540" y="30" width="130" height="52" rx="8"/><text x="605" y="52" text-anchor="middle">SQLite</text><text class="sm" x="605" y="68" text-anchor="middle">WAL mode</text>
+      <rect class="b" x="540" y="226" width="130" height="64" rx="8"/><text x="605" y="252" text-anchor="middle">Flask</text><text class="sm" x="605" y="268" text-anchor="middle">live + reports</text>
+      <path class="l" d="M85 72V56H540" marker-end="url(#ah)"/><text class="sm" x="300" y="48" text-anchor="middle">entries, saved 25 at a time</text>
+      <path class="l" d="M85 266V316H605V290" marker-end="url(#ah)"/><text class="sm" x="340" y="310" text-anchor="middle">annotated frames for the live view</text>
+      <path class="l" d="M605 82V226" marker-end="url(#ah)"/><text class="sm" x="614" y="160">report</text><text class="sm" x="614" y="173">queries</text>
+      <circle class="mv" r="3.5" fill="#111110"><animateMotion dur="2.6s" repeatCount="indefinite" path="M160 144H212 M312 144H364"/></circle>
+      <circle class="mv" r="3.5" fill="#111110"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M439 196V239H312H160"/></circle>
+    </svg><figcaption>The whole system on one page. We'll take it apart piece by piece.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Pipeline: <code>capture → ROI crop → detect → track → line-crossing → batched insert</code>, all per camera, with one shared detector.</li>
+      <li>Processes: one <code>Process</code> per camera, one inference <code>Process</code>, and the Flask app in the main process, sharing state through a <code>multiprocessing.Manager</code> and a bounded <code>Queue</code>.</li>
+      <li>Stack: Python, YOLOv5 (CrowdHuman weights), OpenCV, DeepSORT or a custom IoU tracker, Flask, SQLite.</li>
+      <li>Sample config: four cameras, each with its own entry line (a y-coordinate in pixels). Video files for testing, with an RTSP stream URL left as the production option.</li>
+    </ul></div></details>
+  </section>
+
+  <!-- 02 -->
+  <section class="st" id="s2" data-name="2 of 10 · one model">
+    <p class="n">02</p><h2>One model, many cameras</h2>
+    <div class="say"><span class="face"><img src="ex_surprised.png" alt=""></span><div class="bubble">
+      <p>Each camera gets its own worker, so four cameras are watched at the same time instead of taking turns.</p>
+      <p>But the detection model is the heavy part. If every camera loaded its own copy, I'd have four models in memory doing the same job. So <b>one separate process owns the model</b>, and the cameras send it work.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 250" role="img" aria-label="Left: each camera loads its own model, four copies. Right: four cameras share one model.">
+      <text class="sm" x="165" y="20" text-anchor="middle">a model per camera</text><text x="515" y="20" text-anchor="middle">one shared model</text>
+      <rect class="b" x="30" y="40" width="90" height="34" rx="7"/><text x="75" y="61" text-anchor="middle">Cam 1</text><rect class="t" x="200" y="40" width="100" height="34" rx="7" style="stroke-dasharray:4 3"/><text class="sm" x="250" y="61" text-anchor="middle">model copy</text><path class="g" d="M120 57H200"/>
+      <rect class="b" x="30" y="90" width="90" height="34" rx="7"/><text x="75" y="111" text-anchor="middle">Cam 2</text><rect class="t" x="200" y="90" width="100" height="34" rx="7" style="stroke-dasharray:4 3"/><text class="sm" x="250" y="111" text-anchor="middle">model copy</text><path class="g" d="M120 107H200"/>
+      <rect class="b" x="30" y="140" width="90" height="34" rx="7"/><text x="75" y="161" text-anchor="middle">Cam 3</text><rect class="t" x="200" y="140" width="100" height="34" rx="7" style="stroke-dasharray:4 3"/><text class="sm" x="250" y="161" text-anchor="middle">model copy</text><path class="g" d="M120 157H200"/>
+      <rect class="b" x="30" y="190" width="90" height="34" rx="7"/><text x="75" y="211" text-anchor="middle">Cam 4</text><rect class="t" x="200" y="190" width="100" height="34" rx="7" style="stroke-dasharray:4 3"/><text class="sm" x="250" y="211" text-anchor="middle">model copy</text><path class="g" d="M120 207H200"/>
+      <path class="g" d="M340 30V230"/>
+      <rect class="b" x="370" y="40" width="90" height="34" rx="7"/><text x="415" y="61" text-anchor="middle">Cam 1</text>
+      <rect class="b" x="370" y="90" width="90" height="34" rx="7"/><text x="415" y="111" text-anchor="middle">Cam 2</text>
+      <rect class="b" x="370" y="140" width="90" height="34" rx="7"/><text x="415" y="161" text-anchor="middle">Cam 3</text>
+      <rect class="b" x="370" y="190" width="90" height="34" rx="7"/><text x="415" y="211" text-anchor="middle">Cam 4</text>
+      <rect class="k" x="560" y="80" width="100" height="94" rx="12"/><text x="610" y="124" text-anchor="middle" style="fill:#fcfcfb">model</text><text x="610" y="142" text-anchor="middle" style="fill:#fcfcfb;font-size:10.5px">loaded once</text>
+      <path class="l flow" d="M460 57L560 110"/><path class="l flow" d="M460 107L560 120"/><path class="l flow" d="M460 157L560 136"/><path class="l flow" d="M460 207L560 148"/>
+    </svg><figcaption>Same work, one copy of the model instead of four.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Separate processes (not threads) so each camera loop and the detector run in parallel, free of Python's GIL.</li>
+      <li>The inference process runs once at start-up: <code>select_device('0')</code>, <code>DetectMultiBackend(WEIGHTS, fp16=True)</code>, then <code>model.warmup(...)</code> so the first real frame isn't slow. <code>cudnn.benchmark = True</code> is on.</li>
+      <li>Camera workers never touch the model. They only send a cropped image and read back boxes.</li>
+    </ul><pre>infer_process = Process(target=inference_worker, args=(frame_queue, results))
+infer_process.start()
+for cam_id, config in CAMERAS.items():
+    Process(target=camera_worker, args=(cam_id, config, frames, frame_queue, results)).start()</pre></div></details>
+  </section>
+
+  <!-- 03 -->
+  <section class="st" id="s3" data-name="3 of 10 · region of interest">
+    <p class="n">03</p><h2>Only look where people walk</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble">
+      <p>To count entries I only care about the moment someone crosses the entry line. Everything far away from that line doesn't matter.</p>
+      <p>So for every frame I <b>cut out a strip around the line</b> and give only that strip to the model. A smaller picture means less work per frame.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d" viewBox="0 0 680 270" role="img" aria-label="A video frame with a highlighted horizontal strip around the entry line. Only that strip is sent to the detector.">
+      <rect class="b" x="30" y="16" width="400" height="240" rx="8"/>
+      <rect class="dim" x="31" y="17" width="398" height="68"/><rect class="dim" x="31" y="187" width="398" height="68"/>
+      <text class="sm" x="230" y="55" text-anchor="middle">ignored</text><text class="sm" x="230" y="226" text-anchor="middle">ignored</text>
+      <rect x="31" y="85" width="398" height="102" fill="#fcfcfb"/><path class="g" d="M30 85H430M30 187H430"/>
+      <path d="M30 136H430" stroke="#111110" stroke-width="3"/><text class="sm" x="350" y="128">entry line</text>
+      <text class="sm" x="40" y="101">line − 120 px</text><text class="sm" x="40" y="180">line + 120 px</text>
+      <g fill="#111110"><circle cx="110" cy="40" r="7"/><circle cx="330" cy="230" r="7"/><circle cx="380" cy="60" r="7"/></g>
+      <g fill="#111110"><circle class="mv" cx="170" cy="100" r="8"><animate attributeName="cy" values="96;176;96" dur="5s" repeatCount="indefinite"/></circle><circle class="mv" cx="290" cy="170" r="8"><animate attributeName="cy" values="104;172;104" dur="6.5s" repeatCount="indefinite"/></circle></g>
+      <path class="l" d="M450 136H530" marker-end="url(#ah2)"/>
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <rect class="k" x="538" y="108" width="130" height="56" rx="8"/><text x="603" y="132" text-anchor="middle" style="fill:#fcfcfb">strip → model</text><text x="603" y="149" text-anchor="middle" style="fill:#fcfcfb;font-size:10.5px">only this part</text>
+    </svg><figcaption>Dots outside the strip are never sent to the detector. Dots inside it are.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Each camera has its own <code>entry_line</code> y-value. The strip is <code>ROI_MARGIN = 120</code> pixels above and below it, clamped to the frame.</li>
+      <li>The detector returns boxes in strip coordinates, so I add <code>roi_top</code> back to <code>y1</code> and <code>y2</code> to get full-frame coordinates before tracking.</li>
+    </ul><pre>roi_top = max(0, entry_line - ROI_MARGIN)
+roi_bottom = min(height, entry_line + ROI_MARGIN)
+roi = frame[roi_top:roi_bottom, :]
+frame_queue.put((cam_id, roi, roi_top))</pre></div></details>
+  </section>
+
+  <!-- 04 -->
+  <section class="st" id="s4" data-name="4 of 10 · the hand-off">
+    <p class="n">04</p><h2>The hand-off between cameras and the model</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble">
+      <p>Four cameras, one model: they need to take turns without mixing up whose picture is whose.</p>
+      <p>Each camera drops its strip into a shared queue, labelled with its camera number, then waits. The model picks strips in order, finds the heads, and leaves the answer in a shared board under that camera's number. The camera picks it up and carries on.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 290" role="img" aria-label="Sequence: camera puts strip in queue, inference takes it, detects heads, writes results under the camera id, camera reads and tracks.">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <text x="90" y="22" text-anchor="middle">Camera 2</text><text x="340" y="22" text-anchor="middle">Frame queue</text><text x="590" y="22" text-anchor="middle">Inference</text>
+      <path class="g" d="M90 32V280M340 32V280M590 32V280"/>
+      <path class="l" d="M90 66H336" marker-end="url(#ah3)"/><text class="sm" x="215" y="58" text-anchor="middle">put (camera 2, strip, offset)</text>
+      <path class="l" d="M344 100H586" marker-end="url(#ah3)"/><text class="sm" x="465" y="92" text-anchor="middle">next in line</text>
+      <rect class="t" x="548" y="118" width="84" height="46" rx="6"/><text x="590" y="139" text-anchor="middle">find heads</text><text class="sm" x="590" y="154" text-anchor="middle">YOLOv5</text>
+      <path class="l" d="M586 196H94" marker-end="url(#ah3)"/><text class="sm" x="340" y="188" text-anchor="middle">results[2] = boxes</text>
+      <rect class="t" x="40" y="214" width="100" height="46" rx="6"/><text x="90" y="235" text-anchor="middle">take boxes</text><text class="sm" x="90" y="250" text-anchor="middle">track · count</text>
+      <text class="sm" x="466" y="262" text-anchor="middle">cameras 1, 3 and 4 wait their turn the same way</text>
+      <circle class="mv" r="4" fill="#111110"><animateMotion dur="3.2s" repeatCount="indefinite" path="M90 66H336 M344 100H586 M586 196H94"/></circle>
+    </svg><figcaption>One request per camera at a time, answered in the order they arrive.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>The queue is bounded: <code>Queue(maxsize=20)</code>, so a slow detector pushes back on cameras instead of letting memory grow.</li>
+      <li>The camera waits for its answer by polling a shared <code>Manager().dict()</code> every millisecond, then pops its own key. Keying by <code>cam_id</code> is what stops one camera reading another's boxes.</li>
+    </ul><pre># camera process
+frame_queue.put((cam_id, roi, roi_top))
+while cam_id not in result_dict:
+    time.sleep(0.001)
+detections = result_dict.pop(cam_id)
+
+# inference process
+cam_id, roi, roi_top = frame_queue.get()
+...
+result_dict[cam_id] = detections</pre></div></details>
+  </section>
+
+  <!-- 05 -->
+  <section class="st" id="s5" data-name="5 of 10 · finding heads">
+    <p class="n">05</p><h2>Finding the heads</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>The model looks at the strip and draws a box around every <b>head</b> it sees. I count heads rather than whole bodies because, in a crowd, bodies hide each other but heads usually stay visible.</p>
+      <p>Before the model runs, the strip is resized and simplified. After it runs, I throw away weak guesses and duplicate boxes so each head has one box.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 150" role="img" aria-label="Pipeline: strip, resize, half precision, YOLOv5, remove duplicate boxes, head boxes.">
+      <defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <g><rect class="b" x="6" y="40" width="94" height="52" rx="8"/><text x="53" y="62" text-anchor="middle">strip</text><text class="sm" x="53" y="78" text-anchor="middle">from step 3</text>
+      <rect class="b" x="116" y="40" width="94" height="52" rx="8"/><text x="163" y="62" text-anchor="middle">resize</text><text class="sm" x="163" y="78" text-anchor="middle">letterbox</text>
+      <rect class="b" x="226" y="40" width="94" height="52" rx="8"/><text x="273" y="62" text-anchor="middle">half</text><text class="sm" x="273" y="78" text-anchor="middle">precision</text>
+      <rect class="k" x="336" y="40" width="94" height="52" rx="8"/><text x="383" y="62" text-anchor="middle" style="fill:#fcfcfb">YOLOv5</text><text x="383" y="78" text-anchor="middle" style="fill:#fcfcfb;font-size:10.5px">crowd model</text>
+      <rect class="b" x="446" y="40" width="104" height="52" rx="8"/><text x="498" y="62" text-anchor="middle">clean up</text><text class="sm" x="498" y="78" text-anchor="middle">drop weak/dupes</text>
+      <rect class="t" x="566" y="40" width="108" height="52" rx="8"/><text x="620" y="62" text-anchor="middle">head boxes</text><text class="sm" x="620" y="78" text-anchor="middle">head class only</text></g>
+      <path class="l" d="M100 66H116" marker-end="url(#ah4)"/><path class="l" d="M210 66H226" marker-end="url(#ah4)"/><path class="l" d="M320 66H336" marker-end="url(#ah4)"/><path class="l" d="M430 66H446" marker-end="url(#ah4)"/><path class="l" d="M550 66H566" marker-end="url(#ah4)"/>
+      <text class="sm" x="498" y="118" text-anchor="middle">confidence ≥ 0.4 · overlap ≤ 0.3</text>
+    </svg><figcaption>What happens inside the inference process for every strip.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Weights: <code>crowdhuman_yolov5m.pt</code>, a YOLOv5-medium model trained on CrowdHuman. The model file isn't in the repo, so the README tells you to place your own <code>.pt</code> and set its path.</li>
+      <li>Preprocessing: <code>letterbox</code> to <code>IMG_SIZE</code> (384 in the DeepSORT version, 512 in the IoU version), BGR to RGB and channels-first, then <code>half()</code> and divide by 255.</li>
+      <li>Post-processing: <code>non_max_suppression(pred, CONF_THRES=0.4, IOU_THRES=0.3)</code>, <code>scale_boxes</code> back to strip size, keep only class <code>1</code> (the head class), shift y by <code>roi_top</code>.</li>
+    </ul></div></details>
+  </section>
+
+  <!-- 06 -->
+  <section class="st" id="s6" data-name="6 of 10 · tracking">
+    <p class="n">06</p><h2>Following each person from frame to frame</h2>
+    <div class="say"><span class="face"><img src="ex_smirk.png" alt=""></span><div class="bubble">
+      <p>The model only says "there's a head here" on every frame. It has no idea that the head in frame 10 is the same person as the head in frame 9. If I counted boxes, one person would be counted again and again.</p>
+      <p>A <b>tracker</b> fixes that by giving each person an ID and keeping it as they move. I built the project with two trackers. Try the simplest idea below: drag the slider to move the second box, and watch when the tracker decides it's the same person.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d" viewBox="0 0 680 190" role="img" aria-label="Interactive: two boxes, last frame and this frame, with their overlap score.">
+      <rect class="dim" x="40" y="30" width="600" height="130" rx="8"/>
+      <rect id="boxA" x="200" y="55" width="110" height="80" rx="4" fill="none" stroke="#6b6b6a" stroke-width="2" stroke-dasharray="6 4"/><text class="sm" x="200" y="46">last frame · #4</text>
+      <rect id="boxB" x="230" y="55" width="110" height="80" rx="4" fill="rgba(17,17,16,.12)" stroke="#111110" stroke-width="2"/><text id="lblB" x="230" y="152" style="font-size:11px">this frame · ?</text>
+    </svg>
+    <div class="ctl"><input id="iouRange" type="range" min="0" max="220" value="30" aria-label="Move the second box"><span class="read" id="iouRead">overlap 0.00</span><span class="read" id="iouVerdict">same person</span></div>
+    <p class="cap">Overlap score = shared area ÷ combined area. Above 0.3 means "same person, keep the ID".</p></figure>
+    <div class="cmp rv">
+      <div><b>DeepSORT · main branch</b>Predicts where each person will move, also remembers how each head looks, so it holds IDs better in crowds and when people cross paths.</div>
+      <div><b>IoU tracker · iou-version branch</b>Only compares box overlap. Faster and simpler, but less steady when people are packed together.</div>
+    </div>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li><b>DeepSORT</b> (<code>deep_sort_realtime</code>): <code>DeepSort(max_age=10, n_init=2, embedder="mobilenet", half=True, bgr=True)</code>. Kalman-filter motion prediction, IoU matching and a MobileNet appearance embedding. A track must be seen for <code>n_init=2</code> frames before it is confirmed, and only confirmed tracks are counted.</li>
+      <li><b>IoU tracker</b>: each existing track picks the unused detection with the highest IoU; if it's above <code>IOU_MATCH_THRESHOLD = 0.3</code> the track follows it. Otherwise its <code>age</code> goes up and it's dropped after <code>MAX_AGE = 30</code> frames. Detections nobody claimed become new tracks with a new ID.</li>
+      <li>The two sit behind the same pipeline, so I could compare them on the same footage.</li>
+    </ul><pre>def compute_iou(boxA, boxB):
+    xA = max(boxA[0], boxB[0]); yA = max(boxA[1], boxB[1])
+    xB = min(boxA[2], boxB[2]); yB = min(boxA[3], boxB[3])
+    inter = max(0, xB - xA) * max(0, yB - yA)
+    areaA = (boxA[2]-boxA[0]) * (boxA[3]-boxA[1])
+    areaB = (boxB[2]-boxB[0]) * (boxB[3]-boxB[1])
+    return inter / float(areaA + areaB - inter + 1e-6)</pre></div></details>
+  </section>
+
+  <!-- 07 -->
+  <section class="st" id="s7" data-name="7 of 10 · counting">
+    <p class="n">07</p><h2>Counting each person once</h2>
+    <div class="say"><span class="face"><img src="ex_blush.png" alt=""></span><div class="bubble">
+      <p>Now each person has an ID, counting is a simple rule: <b>if someone was above the line before and is on or below it now, they just walked in.</b></p>
+      <p>Each ID is also written into a "counted" list, so a person who lingers near the line, or crosses it twice, can't be counted twice. Watch the demo.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d" id="crossSvg" viewBox="0 0 680 230" role="img" aria-label="Animation: a tracked head moves down across the entry line, the total goes up by one, and its ID is stored so it is not counted again.">
+      <rect class="dim" x="40" y="14" width="400" height="200" rx="8"/>
+      <path d="M40 120H440" stroke="#111110" stroke-width="3"/><text class="sm" x="48" y="112">entry line</text>
+      <circle id="hd" cx="240" cy="40" r="12" fill="#111110"/><text id="hdId" x="258" y="38" style="font-size:11px">#7</text>
+      <rect class="b" x="480" y="30" width="170" height="70" rx="10"/><text class="sm" x="565" y="52" text-anchor="middle">TOTAL</text><text id="tot" x="565" y="86" text-anchor="middle" style="font-size:30px;font-weight:600">0</text>
+      <rect class="t" x="480" y="124" width="170" height="70" rx="10"/><text class="sm" x="565" y="146" text-anchor="middle">counted ids</text><text id="ids" x="565" y="176" text-anchor="middle" style="font-size:15px">{ }</text>
+    </svg><div class="ctl"><button id="crossGo" type="button">Replay</button><span class="read" id="crossNote">walking toward the line</span></div></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>The test uses the vertical centre of the track box: <code>cy = (top + bottom) / 2</code>, compared with the previous <code>cy</code> stored for that ID.</li>
+      <li><code>counted_ids</code> is a set per camera. An ID enters it the first time it crosses and never counts again.</li>
+      <li>Only the downward direction (entry) is counted. Exit counting isn't implemented yet; the README lists it as planned work.</li>
+    </ul><pre>if previous_y[tid] < entry_line and cy >= entry_line:
+    if tid not in counted_ids:
+        counted_ids.add(tid)
+        total_entries += 1
+        event_buffer.append((cam_id,))
+previous_y[tid] = cy</pre></div></details>
+  </section>
+
+  <!-- 08 -->
+  <section class="st" id="s8" data-name="8 of 10 · saving">
+    <p class="n">08</p><h2>Saving entries without slowing anything down</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>Writing to the database after every single person would make the camera loop stop and wait on the disk again and again. Instead, entries collect in a small <b>buffer</b>, and every 25 are saved together in one go.</p>
+      <p>The database is also set up so people reading reports don't get blocked while new entries are being written. Try it below.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d" viewBox="0 0 680 190" role="img" aria-label="Interactive: a buffer of 25 slots fills up as entries arrive, then is saved to the database in one batch.">
+      <text class="sm" x="30" y="22">buffer in memory</text><g id="slots"></g>
+      <path class="l" d="M420 85H500" marker-end="url(#ah5)"/><text class="sm" x="460" y="76" text-anchor="middle">every 25</text>
+      <defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <rect class="k" id="dbBox" x="510" y="40" width="150" height="90" rx="12"/><text x="585" y="76" text-anchor="middle" style="fill:#fcfcfb">entry_events</text><text id="dbN" x="585" y="106" text-anchor="middle" style="fill:#fcfcfb;font-size:20px;font-weight:600">0</text>
+      <text class="sm" x="30" y="175">one insert for the whole batch, then one commit</text>
+    </svg><div class="ctl"><button id="addOne" type="button">Someone walks in</button><button id="addFive" type="button">+5</button><span class="read" id="bufN">buffer 0 / 25</span></div></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Table: <code>entry_events(id INTEGER PRIMARY KEY AUTOINCREMENT, camera_id INTEGER NOT NULL, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP)</code>.</li>
+      <li><code>PRAGMA journal_mode=WAL</code> lets readers and the writer work at the same time. <code>synchronous=NORMAL</code> trades a little durability for fewer disk syncs.</li>
+      <li><code>BATCH_SIZE = 25</code>: one <code>executemany</code> and one <code>commit</code> per 25 entries, per camera process.</li>
+    </ul><pre>if len(event_buffer) >= BATCH_SIZE:
+    cursor.executemany("INSERT INTO entry_events (camera_id) VALUES (?)", event_buffer)
+    conn.commit()
+    event_buffer.clear()</pre></div></details>
+  </section>
+
+  <!-- 09 -->
+  <section class="st" id="s9" data-name="9 of 10 · watching">
+    <p class="n">09</p><h2>Watching it live and asking questions later</h2>
+    <div class="say"><span class="face"><img src="ex_smile.png" alt=""></span><div class="bubble">
+      <p>A small Flask web app is the front door. The home page shows <b>each camera live</b> with the boxes, the entry line and the running total drawn on. A second page, the <b>report</b>, answers questions like "how many people came in through camera 2 between 10 and 11?".</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 230" role="img" aria-label="Browser talks to Flask routes: the home page, a live video stream per camera, and the report. The stream reads the shared frames; the report queries SQLite.">
+      <defs><marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <rect class="b" x="10" y="80" width="100" height="60" rx="10"/><text x="60" y="108" text-anchor="middle">Browser</text><text class="sm" x="60" y="124" text-anchor="middle">you</text>
+      <rect class="t" x="190" y="20" width="170" height="40" rx="8"/><text x="275" y="45" text-anchor="middle">/  home page</text>
+      <rect class="t" x="190" y="90" width="170" height="40" rx="8"/><text x="275" y="115" text-anchor="middle">/video/&lt;id&gt;  live</text>
+      <rect class="t" x="190" y="160" width="170" height="40" rx="8"/><text x="275" y="185" text-anchor="middle">/report  history</text>
+      <path class="l" d="M110 100L190 42" marker-end="url(#ah6)"/><path class="l" d="M110 110H190" marker-end="url(#ah6)"/><path class="l" d="M110 120L190 178" marker-end="url(#ah6)"/>
+      <rect class="b" x="480" y="90" width="180" height="40" rx="8"/><text x="570" y="108" text-anchor="middle">shared frames</text><text class="sm" x="570" y="122" text-anchor="middle">newest JPEG per camera</text>
+      <rect class="k" x="480" y="160" width="180" height="40" rx="8"/><text x="570" y="185" text-anchor="middle" style="fill:#fcfcfb">SQLite</text>
+      <path class="l flow" d="M480 110H360" marker-end="url(#ah6)"/><path class="l" d="M360 180H480" marker-end="url(#ah6)"/>
+    </svg><figcaption>The live view reads pictures. The report reads the database.</figcaption></figure>
+    <details class="tech"><summary>Show the technical detail</summary><div class="in"><ul>
+      <li>Live view: each camera process draws the boxes, line and total, JPEG-encodes the frame and stores it in a shared dict. <code>/video/&lt;id&gt;</code> streams it as <code>multipart/x-mixed-replace</code> (MJPEG), which browsers show as live video.</li>
+      <li>Report: the form takes cameras and a start/end time. The SQL is built with <code>?</code> placeholders, so user input is never pasted into the query text.</li>
+    </ul><pre>SELECT camera_id, COUNT(*) FROM entry_events
+WHERE camera_id IN (?, ?) AND timestamp >= ? AND timestamp <= ?
+GROUP BY camera_id</pre></div></details>
+  </section>
+
+  <!-- 10 -->
+  <section class="st" id="s10" data-name="10 of 10 · reliability">
+    <p class="n">10</p><h2>When something goes wrong, and what I'd improve</h2>
+    <div class="say"><span class="face"><img src="ex_worried.png" alt=""></span><div class="bubble">
+      <p>Real cameras drop their connection. In the IoU version, a camera that stops delivering frames <b>closes the stream, waits two seconds and tries again</b>, over and over, until it's back, then carries on counting. Each camera also saves an annotated video, a new file every hour.</p>
+      <p>The DeepSORT version is simpler: when a video ends, that camera stops. So this is where the two branches differ most.</p>
+    </div></div>
+    <figure class="fig rv"><svg class="d wide" viewBox="0 0 680 176" role="img" aria-label="Reconnect loop: read a frame; if it works, process it; if not, release the stream, wait two seconds, reopen it, and go back to reading.">
+      <defs><marker id="ah7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111110"/></marker></defs>
+      <rect class="b" x="10" y="48" width="110" height="54" rx="8"/><text x="65" y="72" text-anchor="middle">read frame</text><text class="sm" x="65" y="88" text-anchor="middle">did it work?</text>
+      <rect class="k" x="190" y="12" width="120" height="46" rx="8"/><text x="250" y="39" text-anchor="middle" style="fill:#fcfcfb">process it</text>
+      <rect class="t" x="180" y="92" width="140" height="46" rx="8"/><text x="250" y="113" text-anchor="middle">release, wait 2 s</text><text class="sm" x="250" y="128" text-anchor="middle">lost connection</text>
+      <rect class="t" x="400" y="92" width="130" height="46" rx="8"/><text x="465" y="113" text-anchor="middle">reopen stream</text><text class="sm" x="465" y="128" text-anchor="middle">retry until open</text>
+      <path class="l" d="M120 62L190 38" marker-end="url(#ah7)"/><text class="sm" x="148" y="40">yes</text>
+      <path class="l" d="M120 90L180 112" marker-end="url(#ah7)"/><text class="sm" x="146" y="118">no</text>
+      <path class="l" d="M320 115H400" marker-end="url(#ah7)"/>
+      <path class="l flow" d="M465 138V160H65V102" marker-end="url(#ah7)"/><text class="sm" x="270" y="154" text-anchor="middle">back to reading</text>
+    </svg></figure>
+    <details class="tech" open><summary>What I'd improve next</summary><div class="in"><ul>
+      <li><b>Timestamps:</b> the database stamps a row when it is inserted, and entries are saved in batches of 25, so the stored time is when the batch was saved. I'd store each crossing's own time in the buffer, and also save on a timer so a quiet camera doesn't hold entries back.</li>
+      <li><b>Waiting for results:</b> cameras poll the shared dict every millisecond. A reply queue per camera would remove the polling.</li>
+      <li><b>Memory over long runs:</b> the per-camera sets of counted and previous positions are never pruned. I'd drop IDs that have been gone for a while.</li>
+      <li><b>Exits:</b> only entries are counted today. Next would be exit counting, so I could show how many people are inside right now, and trying ByteTrack as another tracker.</li>
+    </ul></div></details>
+  </section>
+
+  <section class="st end" id="end">
+    <p class="n">end</p><h2>That's the whole pipeline.</h2>
+    <p>Four cameras, one shared model, a tracker, a line, a buffered database and a small web page. The code is public if you want to read it.</p>
+    <div class="btns"><a class="btn solid" href="https://github.com/Ishika1435/live-people-counter" rel="noopener" target="_blank">View the code &nearr;</a><a class="btn" href="index.html#work">&larr; Back to projects</a><a class="btn" href="index.html#hello">Say hello</a></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* progress bar + step chip */
+  var prog = $("#prog"), chip = $("#chip"), steps = $$(".st[data-name]");
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + "%";
+    var cur = null; steps.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight * 0.4) cur = s; });
+    chip.textContent = cur ? cur.getAttribute("data-name") : "intro";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* reveal */
+  var rv = $$(".rv"); rv.forEach(function (e) { if (!reduce && e.getBoundingClientRect().top > innerHeight * 0.95) e.classList.add("pre"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+    rv.forEach(function (e) { io.observe(e); });
+  }
+
+  /* step 6: overlap slider */
+  var rng = $("#iouRange"), bA = $("#boxA"), bB = $("#boxB"), rd = $("#iouRead"), vd = $("#iouVerdict"), lb = $("#lblB");
+  function iou() {
+    var off = +rng.value, ax1 = 200, ax2 = 310, bx1 = 200 + off, bx2 = bx1 + 110;
+    var w = Math.max(0, Math.min(ax2, bx2) - Math.max(ax1, bx1)), inter = w * 80, uni = 2 * 110 * 80 - inter, v = inter / uni;
+    bB.setAttribute("x", bx1); lb.setAttribute("x", bx1);
+    rd.textContent = "overlap " + v.toFixed(2);
+    var ok = v > 0.3; vd.textContent = ok ? "same person · keep #4" : "different person · new ID"; vd.className = "read" + (ok ? " ok" : "");
+    lb.textContent = ok ? "this frame · #4" : "this frame · new ID";
+  }
+  rng.addEventListener("input", iou); iou();
+
+  /* step 7: crossing demo */
+  var hd = $("#hd"), hdId = $("#hdId"), tot = $("#tot"), ids = $("#ids"), note = $("#crossNote"), go = $("#crossGo"), crossT = 0, crossRun = false;
+  function runCross() {
+    clearInterval(crossT); var yy = 40, prev = 40, count = +tot.textContent, list = ids.textContent === "{ }" ? [] : ["#7"], line = 120, dir = 1, descents = 0;
+    hd.setAttribute("cx", 240); hd.setAttribute("cy", yy); hdId.setAttribute("y", yy - 2); note.textContent = "walking toward the line";
+    if (reduce) { hd.setAttribute("cy", 170); hdId.setAttribute("y", 168); if (!list.length) { tot.textContent = ++count; ids.textContent = "{ #7 }"; } note.textContent = "counted once"; return; }
+    crossT = setInterval(function () {
+      prev = yy; yy += 2.2 * dir; hd.setAttribute("cy", yy); hdId.setAttribute("y", yy - 2);
+      if (dir === 1 && prev < line && yy >= line) {
+        if (list.indexOf("#7") === -1) { list.push("#7"); count++; tot.textContent = count; ids.textContent = "{ #7 }"; note.textContent = "crossed the line: +1"; }
+        else { note.textContent = "crossed again: already counted, no +1"; }
+      }
+      if (dir === 1 && yy > 190) { descents++; if (descents >= 2) { clearInterval(crossT); note.textContent = "crossed twice, counted once"; return; } dir = -1; note.textContent = "turns back"; }
+      if (dir === -1 && yy < 40) { dir = 1; note.textContent = "heads for the line again"; }
+    }, 16);
+  }
+  go.addEventListener("click", function () { tot.textContent = "0"; ids.textContent = "{ }"; runCross(); });
+  if ("IntersectionObserver" in window) { var io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io2.disconnect(); setTimeout(runCross, 500); } }, { threshold: .6 }); io2.observe($("#crossSvg")); } else runCross();
+
+  /* step 8: buffer demo */
+  var slotsG = $("#slots"), NS = "http://www.w3.org/2000/svg", buf = 0, db = 0, cells = [];
+  for (var i = 0; i < 25; i++) { var r = document.createElementNS(NS, "rect"); r.setAttribute("x", 30 + (i % 13) * 29); r.setAttribute("y", 36 + Math.floor(i / 13) * 34 + (i >= 13 ? 8 : 0)); r.setAttribute("width", 24); r.setAttribute("height", 28); r.setAttribute("rx", 5); r.setAttribute("class", "b"); r.setAttribute("style", "stroke-dasharray:3 3;stroke:#6b6b6a"); slotsG.appendChild(r); cells.push(r); }
+  var dbN = $("#dbN"), bufN = $("#bufN"), dbBox = $("#dbBox");
+  function paintBuf() { cells.forEach(function (c, k) { var on = k < buf; c.setAttribute("style", on ? "fill:#111110;stroke:#111110" : "stroke-dasharray:3 3;stroke:#6b6b6a"); }); bufN.textContent = "buffer " + buf + " / 25"; dbN.textContent = db; }
+  function add(n) { for (var k = 0; k < n; k++) { buf++; if (buf >= 25) { db += buf; buf = 0; dbBox.style.opacity = .55; setTimeout(function () { dbBox.style.opacity = 1; }, 220); } } paintBuf(); }
+  $("#addOne").addEventListener("click", function () { add(1); }); $("#addFive").addEventListener("click", function () { add(5); }); paintBuf();
+})();
+</script>
+</body>
+</html>
